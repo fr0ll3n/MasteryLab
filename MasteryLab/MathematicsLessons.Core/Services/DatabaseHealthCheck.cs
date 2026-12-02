@@ -1,7 +1,7 @@
 using MathematicsLessons.Infrastructure.Data;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace MathematicsLessons.Services;
+namespace MathematicsLessons.Core.Services;
 
 /// <summary>Reports whether the SQL Server database can actually be reached.</summary>
 public class DatabaseHealthCheck : IHealthCheck

@@ -1,8 +1,8 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
 using MathematicsLessons.Models;
-using MathematicsLessons.Services;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services;
+using MathematicsLessons.Core.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -223,7 +223,7 @@ public class ClassroomController : Controller
 
         var watched = prog?.VideoWatched ?? false;
         var passed = prog?.ExercisesPassed ?? false;
-        return View(new LessonPage
+        var page = new LessonPage
         {
             Lesson = lesson,
             IsUnlocked = unlocked,
@@ -235,8 +235,17 @@ public class ClassroomController : Controller
             VideoWatched = watched,
             ExercisesPassed = passed,
             CanPractice = watched && !passed,
-            Exercises = lesson.Exercises.OrderBy(e => e.Id).ToList()
-        });
+            Exercises = new List<RuntimeExercise>()
+        };
+
+        if (me != null && watched && !passed)
+        {
+            var set = ExerciseRandomizer.CreateSet(lesson.LevelId, lesson.Title, count: 10);
+            HttpContext.Session.SetString(ExerciseRandomizer.SessionKey(id, me.Id), ExerciseRandomizer.Serialize(set));
+            page.Exercises = set;
+        }
+
+        return View(page);
     }
 
     [Authorize]
@@ -333,11 +342,11 @@ public class ClassroomController : Controller
         return RedirectToAction(nameof(Lesson), new { id });
     }
 
-    [Authorize]
+        [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("auth")]
-    public async Task<IActionResult> SubmitExercises(int id, List<string> answers)
+    public async Task<IActionResult> SubmitExercises(int id)
     {
         var me = await MeAsync();
         if (me == null) return Challenge();
@@ -346,41 +355,76 @@ public class ClassroomController : Controller
         var progress = await _ctx.LessonProgress.FirstOrDefaultAsync(p => p.UserId == me.Id && p.LessonId == id);
         if (progress == null || !progress.VideoWatched)
         {
-            TempData["Error"] = "Watch the full video first.";
+            TempData["Error"] = "Първо изгледай видеото докрай.";
             return RedirectToAction(nameof(Lesson), new { id });
         }
 
+        var answers = new List<string>();
+        for (var i = 0; i < 200; i++)
+        {
+            var key = $"answers[{i}]";
+            if (!Request.Form.ContainsKey(key)) break;
+            answers.Add(Request.Form[key].ToString() ?? "");
+        }
+
         var alreadyComplete = progress.IsCompleted;
-        var exercises = lesson.Exercises.OrderBy(e => e.Id).ToList();
-        bool allOk = true;
+        var sessionKey = ExerciseRandomizer.SessionKey(id, me.Id);
+        var exercises = ExerciseRandomizer.Deserialize(HttpContext.Session.GetString(sessionKey))
+                        ?? ExerciseRandomizer.CreateSet(lesson.LevelId, lesson.Title, 10);
+        var rows = new List<ExerciseResultRow>();
+        var allOk = exercises.Count == 0;
+
+        // Map to DB exercise ids if any exist (for attempt log)
+        var dbEx = lesson.Exercises.OrderBy(e => e.Id).ToList();
+
         if (exercises.Count > 0)
         {
-            for (int i = 0; i < exercises.Count; i++)
+            allOk = true;
+            for (var i = 0; i < exercises.Count; i++)
             {
-                var given = answers != null && i < answers.Count ? answers[i] : "";
+                var given = i < answers.Count ? answers[i] : "";
                 var ok = AnswerChecker.IsCorrect(exercises[i].Solution, given);
                 if (!ok) allOk = false;
-                _ctx.ExerciseAttempts.Add(new ExerciseAttempt
+                if (dbEx.Count > 0)
                 {
-                    UserId = me.Id,
-                    ExerciseId = exercises[i].Id,
-                    LessonId = lesson.Id,
-                    GivenAnswer = given ?? "",
+                    var exId = dbEx[i % dbEx.Count].Id;
+                    _ctx.ExerciseAttempts.Add(new ExerciseAttempt
+                    {
+                        UserId = me.Id,
+                        ExerciseId = exId,
+                        LessonId = lesson.Id,
+                        GivenAnswer = given ?? "",
+                        IsCorrect = ok
+                    });
+                }
+                rows.Add(new ExerciseResultRow
+                {
+                    Number = i + 1,
+                    Question = exercises[i].Question,
+                    Given = given ?? "",
+                    CorrectSolution = exercises[i].Solution ?? "",
+                    Hint = exercises[i].Hint,
                     IsCorrect = ok
                 });
             }
         }
 
+        // Clear session set so the next visit generates a new one
+        HttpContext.Session.Remove(sessionKey);
+
+
         if (!allOk)
         {
-            progress.VideoWatched = false;
+            // Keep video watched so they can see feedback; require rewatch only before next try
             progress.ExercisesPassed = false;
             progress.IsCompleted = false;
-            progress.WatchedPercent = 0;
             progress.UpdatedAt = DateTime.UtcNow;
             await _ctx.SaveChangesAsync();
-            TempData["Error"] = "Wrong answers. Watch the video again, then retry.";
-            return RedirectToAction(nameof(Lesson), new { id });
+
+            TempData["ExerciseResults"] = System.Text.Json.JsonSerializer.Serialize(rows);
+            TempData["ExerciseAllOk"] = "0";
+            TempData["ExerciseLessonId"] = id.ToString();
+            return RedirectToAction(nameof(ExerciseFeedback), new { id });
         }
 
         progress.ExercisesPassed = true;
@@ -390,7 +434,7 @@ public class ClassroomController : Controller
         progress.UpdatedAt = DateTime.UtcNow;
         await _ctx.SaveChangesAsync();
 
-        // Points + streak only the first time the lesson is completed
+// Points + streak only the first time the lesson is completed
         if (!alreadyComplete)
         {
             var pts = lesson.PointsReward > 0 ? lesson.PointsReward : 25;
@@ -400,23 +444,41 @@ public class ClassroomController : Controller
 
             var cert = await _certs.TryIssueForLevelAsync(me.Id, lesson.LevelId);
             if (cert != null)
-                await _notify.NotifyAsync(me.Id, "Certificate earned",
-                    $"You completed a full level and earned a certificate.",
+                await _notify.NotifyAsync(me.Id, "Спечелен сертификат",
+                    $"Завърши цяло ниво и получи сертификат.",
                     "/Account/Profile");
             else
-                await _notify.NotifyAsync(me.Id, "Lesson complete",
+                await _notify.NotifyAsync(me.Id, "Урокът е завършен",
                     $"{lesson.Title} — next lesson unlocked. +{pts} points.",
                     $"/Classroom/Lesson/{id}");
         }
 
+        TempData["ExerciseResults"] = System.Text.Json.JsonSerializer.Serialize(rows);
+        TempData["ExerciseAllOk"] = "1";
+        TempData["ExerciseLessonId"] = id.ToString();
         TempData["Success"] = alreadyComplete
-            ? "Lesson already completed."
-            : "Exercises passed. Next lesson unlocked.";
-        return RedirectToAction(nameof(Lesson), new { id });
+            ? "Урокът вече беше завършен."
+            : "Упражненията са верни. Следващият урок е отключен.";
+        return RedirectToAction(nameof(ExerciseFeedback), new { id });
     }
 
+    [Authorize]
+    [HttpGet]
+    public IActionResult ExerciseFeedback(int id)
+    {
+        var json = TempData["ExerciseResults"] as string;
+        if (string.IsNullOrEmpty(json))
+            return RedirectToAction(nameof(Lesson), new { id });
 
-    /// Periodic save of playback position (resume later).
+        var rows = System.Text.Json.JsonSerializer.Deserialize<List<ExerciseResultRow>>(json) ?? new();
+        ViewBag.Rows = rows;
+        ViewBag.AllOk = TempData["ExerciseAllOk"] as string == "1";
+        ViewBag.LessonId = id;
+        ViewData["Title"] = "Резултати от упражненията";
+        return View(rows);
+    }
+
+/// Periodic save of playback position (resume later).
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]

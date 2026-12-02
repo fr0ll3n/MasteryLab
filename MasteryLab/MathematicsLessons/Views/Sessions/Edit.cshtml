@@ -1,0 +1,44 @@
+@model MathematicsLessons.Infrastructure.Data.Entities.Schedule
+@{ ViewData["Title"] = "Редакция на сесия"; }
+<a class="course-back" asp-action="Index">← Публични сесии</a>
+<h1 class="page-title">Редактирай сесия</h1>
+
+<form method="post" class="card" style="max-width:560px">
+  <div class="card-body p-4">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+      <label class="form-label" asp-for="Title">Заглавие</label>
+      <input asp-for="Title" class="form-control" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="Description">Описание</label>
+      <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="TopicFocus">Тема / фокус</label>
+      <input asp-for="TopicFocus" class="form-control" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="SelectedDateTime">Дата и час</label>
+      <input asp-for="SelectedDateTime" class="form-control" type="datetime-local" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="DurationMinutes">Продължителност</label>
+      <select asp-for="DurationMinutes" class="form-select">
+        <option value="60">1 час</option>
+        <option value="120">2 часа</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="DiscordInviteUrl">Линк към Discord</label>
+      <input asp-for="DiscordInviteUrl" class="form-control" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" asp-for="DiscordChannel">Канал</label>
+      <input asp-for="DiscordChannel" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Запази промените</button>
+    <a class="btn btn-outline-secondary ms-1" asp-action="Index">Отказ</a>
+  </div>
+</form>

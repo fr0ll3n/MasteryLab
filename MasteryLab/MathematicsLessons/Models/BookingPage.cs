@@ -10,13 +10,6 @@ public class BookingPage
     public List<Appointment> Mine { get; set; } = new();
     public List<Schedule> PublicSessions { get; set; } = new();
     public int SessionsLeftThisMonth { get; set; }
-    /// <summary>Next upcoming private session for the live panel.</summary>
+    /// Next upcoming private session for the live panel.
     public Appointment? Upcoming { get; set; }
-}
-
-
-public class TeacherOption
-{
-    public string Id { get; set; } = "";
-    public string Name { get; set; } = "";
 }

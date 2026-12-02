@@ -1,7 +1,7 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
 using MathematicsLessons.Models;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -81,7 +81,7 @@ public class BookingController : Controller
         ViewBag.SelectedTeacherId = teacherId;
         ViewBag.MinDate = DateTime.Today.AddDays(0).ToString("yyyy-MM-dd");
         ViewBag.MaxDate = DateTime.Today.AddDays(60).ToString("yyyy-MM-dd");
-        ViewBag.TimeZoneNote = "Hours are local (EET/EEST). Sessions only 08:00–23:00. Each booking blocks the teacher for 2 hours from the start time.";
+        ViewBag.TimeZoneNote = "Local time (EET/EEST). Teachers: 08:00–13:00 & 15:00–22:00 (break 13–15). Busy slots disappear for that teacher.";
 
         AppointmentPlan? selected = planId != null ? plans.FirstOrDefault(p => p.Id == planId) : null;
         ViewBag.SelectedPlan = selected;
@@ -92,10 +92,17 @@ public class BookingController : Controller
         ViewBag.SelectedDate = selectedDate?.ToString("yyyy-MM-dd");
 
         var hours = new List<int>();
-        if (selected != null && selectedDate != null && !string.IsNullOrEmpty(teacherId))
-            hours = await _booking.GetAvailableHoursAsync(teacherId, selectedDate.Value, selected.DurationMinutes);
+        List<DateTime> freeDays = new();
+        if (selected != null && !string.IsNullOrEmpty(teacherId))
+        {
+            freeDays = await _booking.GetAvailableDaysAsync(teacherId, selected.DurationMinutes, 45);
+            if (selectedDate != null)
+                hours = await _booking.GetAvailableHoursAsync(teacherId, selectedDate.Value, selected.DurationMinutes);
+        }
         ViewBag.Hours = hours.Select(h => h.ToString("00") + ":00").ToList();
         ViewBag.HourValues = hours;
+        ViewBag.AvailableDays = freeDays.Select(d => d.ToString("yyyy-MM-dd")).ToList();
+        ViewBag.WorkHoursNote = "Teacher hours: 08:00–13:00 and 15:00–22:00 (1 hour break 13:00–15:00). A taken slot (e.g. 18:00) stays blocked for that teacher for the full session length.";
 
         return View();
     }
@@ -196,16 +203,5 @@ public class BookingController : Controller
             .FirstOrDefaultAsync(a => a.Id == id && a.UserId == me.Id);
         if (appt == null) return NotFound();
         return View(appt);
-    }
-
-    public class PendingBookDto
-    {
-        public DateTime Date { get; set; }
-        public int PlanId { get; set; }
-        public string TeacherId { get; set; } = "";
-        public string? Notes { get; set; }
-        public decimal Price { get; set; }
-        public string PlanName { get; set; } = "";
-        public int DurationMinutes { get; set; }
     }
 }

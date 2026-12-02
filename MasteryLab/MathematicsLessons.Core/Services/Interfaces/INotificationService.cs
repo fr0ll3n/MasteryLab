@@ -1,4 +1,4 @@
-namespace MathematicsLessons.Services.Interfaces;
+namespace MathematicsLessons.Core.Services.Interfaces;
 
 public interface INotificationService
 {

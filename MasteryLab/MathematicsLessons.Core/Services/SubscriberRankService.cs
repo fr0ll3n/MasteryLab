@@ -1,7 +1,7 @@
 using MathematicsLessons.Infrastructure.Data.Entities;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services.Interfaces;
 
-namespace MathematicsLessons.Services;
+namespace MathematicsLessons.Core.Services;
 
 /// <summary>Loyalty ranks by months subscribed: 3 Bronze … 24 Master.</summary>
 public class SubscriberRankService : ISubscriberRankService

@@ -4,7 +4,7 @@
     var isStaff = User.IsInRole("Teacher") || User.IsInRole("Admin");
     var showExercises = Model.CanPractice || (Model.VideoWatched && !Model.ExercisesPassed);
 }
-<a class="course-back" asp-action="Level" asp-route-id="@Model.Lesson.LevelId"><i class="bi bi-arrow-left"></i> Back to course</a>
+<a class="course-back" asp-action="Level" asp-route-id="@Model.Lesson.LevelId"><i class="bi bi-arrow-left"></i> Назад към курса</a>
 <h1 class="page-title">@Model.Lesson.Title</h1>
 <p class="page-lead">@Model.Lesson.Topic?.Name</p>
 <div class="row g-4">
@@ -41,7 +41,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Lesson.Id" />
             @if (Model.Exercises == null || !Model.Exercises.Any())
-            { <p class="text-muted">No questions — submit to complete.</p> }
+            { <p class="text-muted">Няма въпроси — изпрати, за да завършиш.</p> }
             else
             {
               var i = 0;
@@ -50,19 +50,26 @@
                 <div class="mb-3">
                   <label class="form-label fw-semibold">@(i + 1). @ex.Question</label>
                   <input type="text" name="answers[@i]" class="form-control" required autocomplete="off" />
-                  @if (!string.IsNullOrEmpty(ex.Hint)) { <div class="form-text">Hint: @ex.Hint</div> }
+                  @{
+                    var h = ex.Hint?.Trim() ?? "";
+                    var sol = ex.Solution?.Trim() ?? "";
+                    var showHint = h.Length > 0
+                        && !string.Equals(h, sol, StringComparison.OrdinalIgnoreCase)
+                        && !h.Contains(sol, StringComparison.OrdinalIgnoreCase);
+                  }
+                  @if (showHint) { <div class="form-text">Подсказка: @ex.Hint</div> }
                 </div>
                 i++;
               }
             }
-            <button type="submit" class="btn btn-primary">Check answers</button>
+            <button type="submit" class="btn btn-primary">Провери отговорите</button>
           </form>
         </div>
       </div>
     }
     else if ((Model.IsUnlocked || isStaff) && !Model.VideoWatched && !isStaff)
     {
-      <p class="small text-muted">Watch the video to the end — exercises appear below.</p>
+      <p class="small text-muted">Изгледай видеото докрай — упражненията се появяват отдолу.</p>
       <form id="watchedForm" asp-action="MarkVideoWatched" method="post" class="d-none">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@Model.Lesson.Id" />
@@ -70,10 +77,10 @@
     }
     else if (Model.ExercisesPassed)
     {
-      <div class="alert alert-success">Lesson complete. Next lesson unlocked.</div>
-      <a class="btn btn-primary" asp-action="Level" asp-route-id="@Model.Lesson.LevelId">Back to course</a>
+      <div class="alert alert-success">Урокът е завършен. Следващият е отключен.</div>
+      <a class="btn btn-primary" asp-action="Level" asp-route-id="@Model.Lesson.LevelId">Назад към курса</a>
       @if (Model.NextLesson != null)
-      { <a class="btn btn-outline-secondary ms-2" asp-action="Lesson" asp-route-id="@Model.NextLesson.Id">Next lesson</a> }
+      { <a class="btn btn-outline-secondary ms-2" asp-action="Lesson" asp-route-id="@Model.NextLesson.Id">Следващ урок</a> }
     }
   </div>
   <div class="col-lg-4">

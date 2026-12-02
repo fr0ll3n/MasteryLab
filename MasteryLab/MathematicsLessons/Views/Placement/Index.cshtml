@@ -1,34 +1,57 @@
-@{ ViewData["Title"] = "Placement"; }
-<div class="text-center mb-4">
-  <div class="pz-pill" style="color:var(--br-primary)">Start at the right level</div>
-  <h1 class="page-title">Quick placement</h1>
-  <p class="page-lead mx-auto">Five short questions. We suggest Beginner → College. You can still open any unlocked path.</p>
-</div>
-<div class="card auth-wrap" style="max-width:560px">
-  <div class="card-body p-4">
-    <form method="post">
-      @Html.AntiForgeryToken()
-      <div class="mb-3">
-        <label class="form-label fw-semibold">1. What is 2 + 3?</label>
-        <input type="number" name="q1" class="form-control" required />
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">2. What is 12 ÷ 3?</label>
-        <input type="number" name="q2" class="form-control" required />
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">3. What is 20% of 50?</label>
-        <input type="number" name="q3" class="form-control" required />
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">4. If x + 7 = 15, what is x?</label>
-        <input type="number" name="q4" class="form-control" required />
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">5. Derivative of x² (enter the coefficient of x, e.g. 2 for 2x)</label>
-        <input type="number" name="q5" class="form-control" required />
-      </div>
-      <button type="submit" class="btn btn-primary w-100">See recommendation</button>
-    </form>
-  </div>
+@using MathematicsLessons.Core.Services
+@model List<PlacementQuestionBank.Item>
+@{
+    ViewData["Title"] = "Тест за ниво";
+    var ordered = (Model ?? new List<PlacementQuestionBank.Item>())
+        .OrderBy(q => q.GradeBand)
+        .ThenBy(q => q.Index)
+        .ToList();
+}
+<div class="placement-page">
+<h1 class="page-title">Тест за ниво</h1>
+<p class="page-lead">
+    <strong>150 въпроса</strong>: по <strong>10 от всеки етап</strong>
+    (1.–12. клас, после висша математика част 1, 2 и 3).
+    Включва аритметика, геометрия, тригонометрия, стереометрия и задачи за път/скорост/време.
+    При всяко отваряне — <em>нов набор</em> от банката.
+</p>
+
+<form method="post" id="placementForm">
+    @Html.AntiForgeryToken()
+    @{
+        int? lastBand = null;
+        int shown = 0;
+    }
+    @for (var i = 0; i < ordered.Count; i++)
+    {
+        var q = ordered[i];
+        if (lastBand != q.GradeBand)
+        {
+            lastBand = q.GradeBand;
+            var start = shown + 1;
+            var end = Math.Min(shown + 10, ordered.Count);
+            <p class="section-label mt-4 placement-band">@PlacementQuestionBank.BandLabel(q.GradeBand) · въпроси @start–@end</p>
+        }
+        shown++;
+        <div class="card mb-3 placement-q">
+            <div class="card-body">
+                <p class="mb-2 placement-q-text"><strong>@(i + 1).</strong> @q.Prompt</p>
+                @if (!string.IsNullOrEmpty(q.ImagePath))
+                {
+                    <div class="placement-figure mb-3">
+                        <img src="~/@q.ImagePath" alt="Чертеж към задача @(i + 1)" class="img-fluid" style="max-height:220px;border:1px solid var(--line);border-radius:8px;background:#fff" />
+                    </div>
+                }
+                @for (var o = 0; o < q.Options.Length; o++)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="answers[@i]" id="q@(i)_@o" value="@o" required />
+                        <label class="form-check-label" for="q@(i)_@o">@q.Options[o]</label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary btn-lg mb-4">Изпрати теста</button>
+</form>
 </div>

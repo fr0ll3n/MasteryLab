@@ -1,74 +1,78 @@
 @model IEnumerable<MathematicsLessons.Infrastructure.Data.Entities.Sub>
 @{
-  ViewData["Title"] = "Plans";
+  ViewData["Title"] = "Планове";
   var loggedIn = User.Identity?.IsAuthenticated == true;
   var isSubscriber = ViewBag.IsSubscribed as bool? ?? false;
-  var currentBilling = ViewBag.BillingCycle as string;
+  var plans = Model?.ToList() ?? new List<MathematicsLessons.Infrastructure.Data.Entities.Sub>();
+  var monthly = plans.FirstOrDefault(p => p.Type.Contains("Month", StringComparison.OrdinalIgnoreCase) || (p.PricePerYear <= 0 && p.PricePerMonth > 0));
+  var annual = plans.FirstOrDefault(p => p.Type.Contains("Annual", StringComparison.OrdinalIgnoreCase) || p.PricePerYear > 0);
 }
 <div class="text-center mb-4">
-  <div class="pz-pill" style="color:var(--br-primary)">Simple pricing</div>
-  <h1 class="page-title">Choose how you learn</h1>
+  <div class="pz-pill" style="color:var(--br-primary)">Цени</div>
+  <h1 class="page-title">Избери как да учиш</h1>
   <p class="page-lead mx-auto">
-    Every new account starts on <strong>Free</strong> (3 video lessons anywhere in the catalog).
-    Upgrade with Monthly or Annual when you want unlimited courses, private tutoring, and certificates.
+    Всеки нов акаунт започва с <strong>Безплатен</strong> достъп (3 видео урока от каталога).
+    Месечният или годишният план отключват всички курсове, частни уроци и сертификати.
   </p>
 </div>
 
-<div class="row g-3 mb-5">
+<div class="row g-3 mb-5 justify-content-center">
   <div class="col-md-4">
     <div class="card h-100">
-      <div class="card-body p-4">
-        <span class="badge-soft mb-2">Included</span>
-        <h2 class="h5">Free</h2>
-        <p class="small text-muted">Automatic when you register — no card.</p>
-        <div class="h2 fw-bold mb-3">0 <small class="fs-6 text-muted">BGN</small></div>
-        <ul class="small text-muted">
-          <li>3 video lessons of your choice</li>
-          <li>Practice exercises on those lessons</li>
-          <li>Profile, points &amp; streak</li>
-          <li>Placement quiz</li>
+      <div class="card-body p-4 d-flex flex-column">
+        <span class="badge-soft mb-2">Включено</span>
+        <h2 class="h5">Безплатен</h2>
+        <p class="small text-muted">Автоматично при регистрация — без карта.</p>
+        <div class="h2 fw-bold mb-3">0 <small class="fs-6 text-muted">лв.</small></div>
+        <ul class="small text-muted mb-4">
+          <li>3 видео урока по избор</li>
+          <li>Упражнения към тези уроци</li>
+          <li>Профил, точки и серия</li>
+          <li>Тест за ниво (placement)</li>
         </ul>
+        <div class="mt-auto">
         @if (!loggedIn)
-        { <a class="btn btn-outline-secondary w-100" asp-area="Identity" asp-page="/Account/Register">Create free account</a> }
+        { <a class="btn btn-outline-secondary w-100" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a> }
         else if (!isSubscriber)
-        { <button class="btn btn-outline-secondary w-100" disabled>Your current access</button> }
+        { <button class="btn btn-outline-secondary w-100" disabled>Твоят текущ достъп</button> }
         else
-        { <span class="small text-muted">You are on a paid plan</span> }
+        { <span class="small text-muted">Вече си на платен план</span> }
+        </div>
       </div>
     </div>
   </div>
-@foreach (var plan in Model.OrderBy(p => p.PricePerYear > 0 ? 1 : 0).ThenBy(p => p.PricePerMonth))
+@foreach (var plan in plans.OrderBy(p => p.PricePerYear > 0 ? 1 : 0).ThenBy(p => p.PricePerMonth))
 {
   var isAnnual = plan.Type.Contains("Annual", StringComparison.OrdinalIgnoreCase) || plan.PricePerYear > 0;
   <div class="col-md-4">
     <div class="card h-100 @(isAnnual ? "plan-featured" : "")">
       <div class="card-body p-4 d-flex flex-column">
-        <span class="badge-soft mb-2">@(isAnnual ? "Best value" : "Flexible")</span>
-        <h2 class="h5">@plan.Type</h2>
+        <span class="badge-soft mb-2">@(isAnnual ? "Най-добра стойност" : "Гъвкав")</span>
+        <h2 class="h5">@(isAnnual ? "Годишен" : "Месечен")</h2>
         <p class="small text-muted">@plan.Description</p>
         @if (isAnnual)
         {
-          <div class="h2 fw-bold mb-0">@plan.PricePerYear.ToString("0.00") <small class="fs-6 text-muted">BGN/year</small></div>
-          <div class="small text-muted mb-3">≈ @plan.PricePerMonth.ToString("0.00") BGN/mo billed yearly</div>
+          <div class="h2 fw-bold mb-0">@plan.PricePerYear.ToString("0.00") <small class="fs-6 text-muted">лв./година</small></div>
+          <div class="small text-muted mb-3">≈ @plan.PricePerMonth.ToString("0.00") лв./мес. при годишно плащане</div>
         }
         else
         {
-          <div class="h2 fw-bold mb-3">@plan.PricePerMonth.ToString("0.00") <small class="fs-6 text-muted">BGN/month</small></div>
+          <div class="h2 fw-bold mb-3">@plan.PricePerMonth.ToString("0.00") <small class="fs-6 text-muted">лв./месец</small></div>
         }
         <ul class="small text-muted mb-4">
-          <li>Unlimited lessons — all levels</li>
-          <li>No sequential locks</li>
-          <li>Private 1:1 sessions</li>
-          <li>Certificates &amp; progress</li>
-          <li>Discord public Q&amp;A sessions</li>
+          <li>Неограничени уроци — всички нива</li>
+          <li>Без заключване след 3 видеа</li>
+          <li>Частни уроци 1:1</li>
+          <li>Сертификати и прогрес</li>
+          <li>Публични сесии (Discord)</li>
         </ul>
         <div class="mt-auto">
         @if (!loggedIn)
-        { <a class="btn btn-primary w-100" asp-area="Identity" asp-page="/Account/Register">Start free, then upgrade</a> }
+        { <a class="btn btn-primary w-100" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a> }
         else if (isSubscriber)
-        { <button class="btn btn-outline-secondary w-100" disabled>Subscribed</button> }
+        { <button class="btn btn-outline-secondary w-100" disabled>Абониран</button> }
         else
-        { <a class="btn btn-primary w-100" asp-action="Checkout" asp-route-planId="@plan.Id">Continue to PayPal</a> }
+        { <a class="btn btn-primary w-100" asp-action="Checkout" asp-route-planId="@plan.Id">Към плащане</a> }
         </div>
       </div>
     </div>
@@ -76,14 +80,84 @@
 }
 </div>
 
-<p class="section-label">What you unlock with paid access</p>
+<p class="section-label">Сравнение на плановете</p>
+<div class="table-responsive mb-5">
+  <table class="table plan-compare">
+    <thead>
+      <tr>
+        <th></th>
+        <th class="text-center">Безплатен</th>
+        <th class="text-center">Месечен</th>
+        <th class="text-center">Годишен</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Видео уроци</td>
+        <td class="text-center">3 общо</td>
+        <td class="text-center">Неограничено</td>
+        <td class="text-center">Неограничено</td>
+      </tr>
+      <tr>
+        <td>Упражнения след урок</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Всички нива (1.–12. + колеж)</td>
+        <td class="text-center">—</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Свободен избор на тема (без ред)</td>
+        <td class="text-center">—</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Частен урок с учител</td>
+        <td class="text-center">—</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Публични сесии</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Сертификат при завършено ниво</td>
+        <td class="text-center">—</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Профил, точки, серия</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+      <tr>
+        <td>Тест за ниво</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+        <td class="text-center">✓</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="section-label">Какво отключва платеният достъп</p>
 <div class="row g-3 mb-4">
-  <div class="col-md-6"><div class="card h-100"><div class="card-body p-4">
-    <h3 class="h6 fw-bold">Jump to any topic</h3>
-    <p class="small text-muted mb-0">Already strong in algebra? Open College or Advanced without finishing Beginner. Free still limits you to three videos so you can try the platform first.</p>
-  </div></div></div>
-  <div class="col-md-6"><div class="card h-100"><div class="card-body p-4">
-    <h3 class="h6 fw-bold">Mock PayPal checkout</h3>
-    <p class="small text-muted mb-0">Checkout simulates PayPal approval for the diploma project. After “Pay”, your account gets full catalog access immediately.</p>
-  </div></div></div>
+  <div class="col-md-6">
+    <h3 class="h6">Скачай към всяка тема</h3>
+    <p class="small text-muted mb-0">Вече си силен по алгебра? Отвори Advanced или College без да минаваш Beginner. Безплатният план ограничава до 3 видеа за проба.</p>
+  </div>
+  <div class="col-md-6">
+    <h3 class="h6">Плащане (демо)</h3>
+    <p class="small text-muted mb-0">Екранът имитира PayPal за учебния проект. След потвърждение акаунтът получава пълен достъп веднага.</p>
+  </div>
 </div>

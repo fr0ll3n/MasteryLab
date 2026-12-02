@@ -1,5 +1,6 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
+using MathematicsLessons.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -50,14 +51,4 @@ public class BillingController : Controller
 
         return View(fromSessions);
     }
-}
-
-/// <summary>Simple DTO for billing list (not an EF entity).</summary>
-public class BillingRow
-{
-    public DateTime Date { get; set; }
-    public string Kind { get; set; } = "";
-    public string Description { get; set; } = "";
-    public decimal Amount { get; set; }
-    public string Status { get; set; } = "";
 }

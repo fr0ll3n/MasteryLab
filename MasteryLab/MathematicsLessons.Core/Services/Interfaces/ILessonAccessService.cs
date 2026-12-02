@@ -1,6 +1,6 @@
 using MathematicsLessons.Infrastructure.Data.Entities;
 
-namespace MathematicsLessons.Services.Interfaces;
+namespace MathematicsLessons.Core.Services.Interfaces;
 
 /// Access rules: subscribers open everything; free users get a fixed video quota.
 public interface ILessonAccessService

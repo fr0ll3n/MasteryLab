@@ -1,38 +1,37 @@
-namespace MathematicsLessons.Services;
+namespace MathematicsLessons.Core.Services;
 
-/// <summary>
 /// Grades short student answers (lesson form + practice page).
-/// </summary>
 public static class AnswerChecker
 {
     private const string PracticeSentinel = "practice";
 
     public static bool IsCorrect(string? solution, string? given)
     {
-        var expected = Normalize(solution);
-        var actual = Normalize(given);
+        var expectedRaw = solution ?? "";
+        var actualRaw = given ?? "";
+
+        var expected = Normalize(expectedRaw);
+        var actual = Normalize(actualRaw);
 
         if (expected.Length == 0) return false;
         if (expected == PracticeSentinel) return true;
+        if (actual.Length == 0) return false;
 
-        if (actual == expected) return true;
-        if (actual.Contains(expected, StringComparison.Ordinal)) return true;
+        // Alternates in solution: "1/2|0.5|0,5"
+        var variants = expected.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(Normalize)
+            .Where(p => p.Length > 0)
+            .ToList();
+        if (variants.Count == 0) variants.Add(expected);
 
-        // yes / да / true
-        if (IsYes(expected) && IsYes(actual)) return true;
-
-        // fractions & decimals: 1/2 == 0.5
-        if (TryNumber(expected, out var e) && TryNumber(actual, out var a))
-            return Math.Abs(e - a) < 0.0001;
-
-        // alternates in solution separated by |
-        foreach (var part in expected.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var exp in variants)
         {
-            var p = Normalize(part);
-            if (p.Length == 0) continue;
-            if (actual == p || actual.Contains(p, StringComparison.Ordinal)) return true;
-            if (IsYes(p) && IsYes(actual)) return true;
-            if (TryNumber(p, out var pe) && TryNumber(actual, out var pa) && Math.Abs(pe - pa) < 0.0001)
+            if (actual == exp) return true;
+            if (IsYes(exp) && IsYes(actual)) return true;
+            if (TryNumber(exp, out var e) && TryNumber(actual, out var a) && Math.Abs(e - a) < 0.001)
+                return true;
+            // light contains only if expected is longer than 2 chars (avoid "1" matching "10")
+            if (exp.Length >= 2 && actual.Contains(exp, StringComparison.Ordinal))
                 return true;
         }
 
@@ -40,12 +39,19 @@ public static class AnswerChecker
     }
 
     private static bool IsYes(string s) =>
-        s is "yes" or "y" or "да" or "da" or "true" or "1" or "ok";
+        s is "yes" or "y" or "да" or "da" or "true" or "1" or "ok" or "вярно";
 
-    private static string Normalize(string? value)
+    public static string Normalize(string? value)
     {
         var s = (value ?? string.Empty).Trim().ToLowerInvariant();
-        s = s.Replace(" ", "").Replace(",", ".");
+        // unicode minus / dashes -> ASCII hyphen
+        s = s.Replace('\u2212', '-').Replace('\u2013', '-').Replace('\u2014', '-');
+        s = s.Replace(" ", "");
+        s = s.Replace(",", ".");
+        // strip common units / words
+        foreach (var w in new[] { "" +
+            "EUR.", "EUR", "cm", "см", "m", "м", "кг", "kg", "°", "градуса", "градуси" })
+            s = s.Replace(w, "");
         return s;
     }
 

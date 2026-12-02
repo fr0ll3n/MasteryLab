@@ -14,225 +14,228 @@
     var streak = ViewBag.UserStreak as int? ?? 0;
     var goalDone = ViewBag.DailyGoalDone as int? ?? 0;
     var goalTarget = ViewBag.DailyGoalTarget as int? ?? 3;
-    var levels = ViewBag.Levels as IEnumerable<MathematicsLessons.Controllers.CourseStatVm>;
+    var levels = ViewBag.Levels as IEnumerable<MathematicsLessons.Models.CourseStatVm>;
     var totalLessons = ViewBag.TotalLessons as int? ?? 0;
 }
 
-@if (!loggedIn)
-{
-    <div class="pz-hero">
-        <div class="pz-hero-inner">
-            <div class="pz-pill">Математика · 1.–12. клас и колеж</div>
-            <h1>Уроци, упражнения и учител, когато ти трябва</h1>
-            <p>
-                MasteryLab е сайт за учене на математика с видеа и задачи след всеки урок.
-                Регистрацията е безплатна. Можеш да гледаш три урока, после избираш месечен или годишен план.
-            </p>
-            <a class="btn btn-primary me-2" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a>
-            <a class="btn btn-outline-secondary" style="background:transparent;color:#fff;border-color:#8899aa"
-               asp-area="Identity" asp-page="/Account/Login">Вход</a>
-        </div>
-    </div>
-
-    <p class="section-label">За какво е направен сайтът</p>
-    <div class="row g-3 mb-3">
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Домашни и тестове</h3>
-            <p class="small text-muted mb-0">Когато нещо от училище не е ясно — отваряш темата, гледаш урока и решаваш задачите.</p>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Подготовка по нива</h3>
-            <p class="small text-muted mb-0">От начален курс до колеж. Не си длъжен да минаваш всичко подред, ако вече си напреднал.</p>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Помощ от човек</h3>
-            <p class="small text-muted mb-0">С платен план можеш да запазиш час с учител. Има и публични сесии във Discord.</p>
-        </div></div></div>
-    </div>
-
-    <p class="section-label">Нива и как изглежда материалът</p>
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card h-100 card-level">
-                <img class="level-photo" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80" alt="Начално училище" />
-                <div class="card-body">
-                    <strong>Beginner</strong>
-                    <div class="small text-muted">1.–4. клас · числа, фигури, дроби</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100 card-level">
-                <img class="level-photo" src="https://images.unsplash.com/photo-1596495578065-6e0763fa1178?w=600&q=80" alt="Прогимназия" />
-                <div class="card-body">
-                    <strong>Intermediate</strong>
-                    <div class="small text-muted">5.–7. клас · проценти, уравнения</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100 card-level">
-                <img class="level-photo" src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&q=80" alt="Гимназия" />
-                <div class="card-body">
-                    <strong>Advanced</strong>
-                    <div class="small text-muted">8.–12. клас · алгебра, геометрия</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card h-100 card-level">
-                <img class="level-photo" src="https://images.unsplash.com/photo-1509228627152-72ae9ae6848d?w=600&q=80" alt="Колеж" />
-                <div class="card-body">
-                    <strong>College</strong>
-                    <div class="small text-muted">Висша · граници, производни</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    @if (levels != null && levels.Any())
-    {
-        <p class="small text-muted mb-4">
-            В каталога в момента: @totalLessons урока
-            (@string.Join(", ", levels.Select(l => $"{l.Name}: {l.LessonCount}"))).
-        </p>
-    }
-
-    <p class="section-label">С какво е по-различен от други сайтове</p>
-    <div class="row g-3 mb-4">
-        <div class="col-md-6"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Не те заключва в ред, ако си платил</h3>
-            <p class="small text-muted mb-0">
-                Много платформи карат всички да гледат урок 1, после 2, после 3.
-                Тук с месечен/годишен план отваряш директно това, което ти трябва — например колеж, без да „отключваш“ начален курс.
-            </p>
-        </div></div></div>
-        <div class="col-md-6"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Упражнения след видеото</h3>
-            <p class="small text-muted mb-0">
-                Не е само гледане. След урока има задачи. Ако сбъркаш, виждаш примерно решение.
-                Безплатният акаунт стига за три видеа, за да пробваш как работи.
-            </p>
-        </div></div></div>
-        <div class="col-md-6"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Учители в самия сайт</h3>
-            <p class="small text-muted mb-0">
-                Учителите качват видеа и редактират задачи. Админът управлява потребители и цени.
-                Това не е само статични клипове от YouTube.
-            </p>
-        </div></div></div>
-        <div class="col-md-6"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Ясни цени</h3>
-            <p class="small text-muted mb-0">
-                Free при регистрация. После Monthly или Annual (демо плащане в стил PayPal за проекта).
-                Частен урок се вижда само след абонамент.
-            </p>
-        </div></div></div>
-    </div>
-
-    <p class="section-label">Често задавани въпроси</p>
-    <div class="mb-4">
-        <div class="faq-item">
-            <h3>За кого е MasteryLab?</h3>
-            <p>За ученици от 1. до 12. клас и за хора, които повтарят материал за прием или колеж. Подходящ е и ако просто искаш да запълниш празнини.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Какво получавам безплатно?</h3>
-            <p>Акаунт, placement тест и три видео урока по избор. След третото видео останалото се заключва, докато не избереш платен план.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Какво ще науча?</h3>
-            <p>Според нивото: аритметика и геометрия в началото; дроби, проценти и уравнения в средата; функции и подготовка за матура в горния курс; основи на анализа в College.</p>
-        </div>
-        <div class="faq-item">
-            <h3>По-добър ли е от гледане на случайни клипове?</h3>
-            <p>Клиповете са подредени по теми и класове, има задачи и прогрес. При платен план има и час с учител — нещо, което playlist в YouTube няма.</p>
-        </div>
-        <div class="faq-item">
-            <h3>Как се плаща?</h3>
-            <p>В тази учебна версия плащането е демонстрация (PayPal-стил екран). След „Approve“ акаунтът получава пълен достъп. Реална карта не се изисква в демото.</p>
-        </div>
-    </div>
-
-    <div class="card mb-3"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-            <strong>Пробвай с три безплатни урока</strong>
-            <div class="small text-muted">Без карта при регистрация.</div>
-        </div>
-        <div>
-            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
-            <a class="btn btn-outline-secondary ms-1" asp-controller="Placement" asp-action="Index">Placement тест</a>
-        </div>
-    </div></div>
-}
-else if (isAdmin)
-{
-    <div class="pz-hero" style="min-height:auto"><div class="pz-hero-inner py-4">
-        <div class="pz-pill">Админ</div>
-        <h1>Здравей, @displayName</h1>
-        <p>Управление на потребители, цени, резервации и курсове.</p>
-        <a class="btn btn-primary me-2" asp-controller="Admin" asp-action="Index">Админ панел</a>
-        <a class="btn btn-outline-secondary" style="color:#fff;border-color:#8899aa" asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
-    </div></div>
-}
-else if (isTeacher)
-{
-    <div class="pz-hero" style="min-height:auto"><div class="pz-hero-inner py-4">
-        <div class="pz-pill">Учител</div>
-        <h1>Преподавателски панел</h1>
-        <p>Качвай видеа, редактирай уроци и следи напредъка на учениците.</p>
-        <a class="btn btn-primary me-2" asp-controller="Teacher" asp-action="Dashboard">Табло</a>
-        <a class="btn btn-outline-secondary" style="color:#fff;border-color:#8899aa" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a>
-    </div></div>
-}
-else if (isSub)
-{
-    <div class="pz-hero" style="min-height:auto"><div class="pz-hero-inner py-4">
-        <div class="pz-pill">Абонамент активен</div>
-        <h1>Продължи, @displayName</h1>
-        @if (continueId != null && !string.IsNullOrEmpty(continueTitle))
+@* ===== HERO (Calendly-style: big headline, short support, clear CTA) ===== *@
+<section class="hp-hero">
+    <div class="hp-hero-inner">
+        @if (!loggedIn)
         {
-            <p class="mb-1">@continueLevel@(!string.IsNullOrEmpty(continueTopic) ? " · " + continueTopic : "")</p>
-            <p class="mb-3"><strong>@continueTitle</strong></p>
-            <a class="btn btn-primary me-2" asp-controller="Classroom" asp-action="Lesson" asp-route-id="@continueId">Към урока</a>
+            <p class="hp-kicker">Математика от 1. клас до колеж</p>
+            <h1>Математиката не се учи с гледане. Учи се с правене.</h1>
+            <p class="hp-sub">
+                MasteryLab е място, където урокът е кратък, практиката идва веднага след него,
+                а когато се объркаш — има примерно решение и път напред. Без хаотични клипове.
+                Без усещането, че „просто не си за числа“.
+            </p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Вход</a>
+            </div>
+        }
+        else if (isAdmin)
+        {
+            <p class="hp-kicker">Администратор</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">Управление на потребители, цени, резервации и съдържанието на курсовете.</p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">Админ панел</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
+            </div>
+        }
+        else if (isTeacher)
+        {
+            <p class="hp-kicker">Учител</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">Качвай видеа, редактирай уроци и следи напредъка на учениците.</p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Teacher" asp-action="Dashboard">Табло</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a>
+            </div>
+        }
+        else if (isSub)
+        {
+            <p class="hp-kicker">Абонамент активен</p>
+            <h1>Продължи оттам, където спря, @displayName</h1>
+            @if (continueId != null && !string.IsNullOrEmpty(continueTitle))
+            {
+                <p class="hp-sub">@continueLevel@(!string.IsNullOrEmpty(continueTopic) ? " · " + continueTopic : "") — <strong>@continueTitle</strong></p>
+                <div class="hp-cta">
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Lesson" asp-route-id="@continueId">Към урока</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                </div>
+            }
+            else
+            {
+                <p class="hp-sub">Целият каталог е отворен. Избери тема или запази час с учител.</p>
+                <div class="hp-cta">
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Курсове</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                </div>
+            }
+            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни · Днес: @goalDone / @goalTarget</p>
         }
         else
         {
-            <p class="mb-3">Целият каталог е отворен.</p>
+            <p class="hp-kicker">Безплатен акаунт</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">
+                Имаш три видео урока, за да пробваш платформата. След тях каталогът се заключва,
+                докато не избереш месечен или годишен план.
+            </p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Планове</a>
+            </div>
+            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни</p>
         }
-        <a class="btn btn-outline-secondary" style="color:#fff;border-color:#8899aa" asp-controller="Classroom" asp-action="Index">Курсове</a>
-        <a class="btn btn-outline-secondary ms-1" style="color:#fff;border-color:#8899aa" asp-controller="Booking" asp-action="Index">Частен урок</a>
-    </div></div>
-    <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Завършени</div><div class="value">@completed</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Точки</div><div class="value">@points</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Серия (дни)</div><div class="value">@streak</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Цел днес</div><div class="value">@goalDone / @goalTarget</div>
-            <div class="progress mt-2"><div class="progress-bar" style="width:@((goalTarget==0?0:Math.Min(100,goalDone*100/goalTarget)))%"></div></div>
-        </div></div>
     </div>
-}
-else
-{
-    <div class="pz-hero" style="min-height:auto"><div class="pz-hero-inner py-4">
-        <div class="pz-pill">Безплатен план</div>
-        <h1>Здравей, @displayName</h1>
-        <p>Имаш право на <strong>три видео урока</strong>. След тях каталогът се заключва, докато не избереш Monthly или Annual.</p>
-        <a class="btn btn-primary me-2" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
-        <a class="btn btn-outline-secondary" style="color:#fff;border-color:#8899aa" asp-controller="Subscription" asp-action="Plans">Планове</a>
-    </div></div>
-    <div class="row g-3">
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Останали безплатни видеа</h3>
-            <p class="small text-muted mb-0">Следи колко урока вече си започнал. Лимитът е 3.</p>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Прогрес</h3>
-            <p class="small text-muted mb-0">Завършени: @completed · Точки: @points · Серия: @streak</p>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h3 class="h6">Пълен достъп</h3>
-            <p class="small text-muted mb-2">Всички нива + частен урок.</p>
-            <a class="btn btn-sm btn-primary" asp-controller="Subscription" asp-action="Plans">Виж цените</a>
-        </div></div></div>
+</section>
+
+@* LONG TEXT BLOCKS (no card spam) *@
+<section class="hp-block">
+    <h2>Какво всъщност е математиката?</h2>
+    <p>
+        Математиката не е сбор от формули за наизустяване. Тя е език за описване на закономерности —
+        колко, кога, с каква скорост, при какви условия. От броенето в първи клас до граници и производни
+        във висшата математика минава една и съща нишка: разбираш правило, прилагаш го, грешish, поправяш се.
+    </p>
+    <p>
+        Когато човек каже „не разбирам математика“, често има предвид друго: загубил е връзката между стъпките.
+        Липсва едно звено — и цялата верига изглежда чу. Целта на добрия урок не е да впечатли с трудни думи,
+        а да върне това звено на мястото му.
+    </p>
+</section>
+
+<section class="hp-split">
+    <div class="hp-split-text">
+        <h2>Защо толкова хора се затрудняват?</h2>
+        <p>
+            Не защото „нямат клетка“. По-често защото материалът в училище минава бързо, пропуските се трупат,
+            а срамът да попиташ расте с всеки следващ клас. Един неразбран урок за дроби се превръща в стена
+            при уравнения. Една объркана идея за функция прави анализа да изглежда невъзможен.
+        </p>
+        <p>
+            Друг проблем е пасивното гледане. Човек гледа обяснение, кима, после седнал пред празен лист —
+            и нищо. Разбирането се случва, когато <em>ти</em> решаваш, грешиш и виждаш къде точно се обърка мисълта.
+        </p>
     </div>
-}
+    <div class="hp-split-media">
+        <img src="/images/home/difficult.jpg" alt="Ученик с тетрадка" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Защо хората са непоследователни?</h2>
+    <p>
+        Мотивацията идва на вълни. В понеделник има план „всеки ден по един урок“. В сряда има контролно по друг предмет.
+        В петък остава само умората. Без ясна следваща стъпка и без усещане за напредък лесно се отказваме —
+        не защото материалът е невъзможен, а защото пътят изглежда безкрай и мъглив.
+    </p>
+    <p>
+        Последователността се гради от малки, видими победи: довършен урок, решени задачи, отключена следваща тема.
+        Когато знаеш <em>какво точно следва</em> и виждаш, че вчерашният труд е зачетен, по-лесно се връщаш утре.
+    </p>
+</section>
+
+<section class="hp-split hp-split-reverse">
+    <div class="hp-split-text">
+        <h2>Талантът не стига</h2>
+        <p>
+            Има ученици, на които числата „лягат“ по-бързо. Това помага в началото. Дългосрочно обаче печели
+            навикът: редовна практика, връщане към слабите места, търпение при грешка. Талант без работа
+            спира на първата сериозна стена. Работа без талант минава стената — по-бавно, но сигурно.
+        </p>
+        <p>
+            Затова MasteryLab не е построен около идеята „само за отличници“. Построен е около идеята
+            „всеки следващ урок е достижим, ако предният е изработен“.
+        </p>
+    </div>
+    <div class="hp-split-media">
+        <img src="/images/home/study.jpg" alt="Математически формули" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Защо съществува този сайт?</h2>
+    <p>
+        Защото между училището и случайните видеа в интернет често липсва среда, в която материалът е
+        подреден по класове и теми, практиката е задължителна част от урока, а при нужда има човек —
+        учител — с когото да седнете на конкретна задача.
+    </p>
+    <p>
+        Идеята не е да замени училището. Идеята е да даде втори шанс на разбирането: в твое темпо,
+        с ясна структура от начален курс до висша математика, и с възможност да запазиш частен урок,
+        когато текстът и видеото не стигат.
+    </p>
+</section>
+
+<section class="hp-split">
+    <div class="hp-split-text">
+        <h2>Какво получаваш, когато се включиш?</h2>
+        <p>
+            <strong>Структура.</strong> Не плейлист без край, а нива, секции и уроци, подредени както се учи в училище —
+            плюс висша математика за следващата стъпка.
+        </p>
+        <p>
+            <strong>Практика.</strong> След видеото има задачи. Ако сбъркаш, виждаш примерно решение. Това е разликата
+            между „гледах“ и „умея“.
+        </p>
+        <p>
+            <strong>Напредък, който се вижда.</strong> Точки, серии, цели за деня, сертификат когато завършиш цяло ниво.
+        </p>
+        <p>
+            <strong>Човешка помощ при нужда.</strong> С платен план можеш да запазиш частен урок с учител в работните часове.
+            Има и публични срещи в Discord в петък и събота.
+        </p>
+    </div>
+    <div class="hp-split-media">
+        <img src="/images/home/study2.jpg" alt="Учебник и учене" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Какво получаваш веднага след регистрация?</h2>
+    <p>
+        Безплатен достъп до <strong>три видео урока</strong> по избор — от който и да е курс в каталога.
+        Достатъчно, за да усетиш темпото на обясненията и стила на задачите. Без карта. Без абонамент на сила.
+    </p>
+    <p>
+        Когато решиш, че искаш целия каталог, частни уроци и свобода да скачаш между темите без лимит,
+        избираш месечен или годишен план. Дотогава нищо не те гони.
+    </p>
+</section>
+
+<section class="hp-block hp-closing">
+    <h2>Математиката се учи. Не се „има“ или „няма“.</h2>
+    <p>
+        Пропуските се запълват. Темпото се настройва. Урок след урок стената става стълба.
+        Ако си готов да започнеш с една малка стъпка — три безплатни урока са точно това.
+    </p>
+    <div class="hp-cta mt-3">
+        @if (!loggedIn)
+        {
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a>
+            @if (loggedIn)
+            {
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Placement" asp-action="Index">Направи тест за ниво</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Placement">Направи тест за ниво</a>
+            }
+        }
+        else if (isSub)
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Продължи с трите урока</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Виж плановете</a>
+        }
+    </div>
+</section>

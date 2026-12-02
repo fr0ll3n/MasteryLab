@@ -1,5 +1,6 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
+using MathematicsLessons.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -24,17 +25,51 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var monthStart = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+        var now = DateTime.UtcNow;
+        var monthStart = new DateTime(now.Year, now.Month, 1);
+        var weekAgo = now.AddDays(-7);
+
+        var totalUsers = await _ctx.Users.CountAsync();
+        var totalSubs = await _ctx.Users.CountAsync(u => u.SubId != null);
+        var freeUsers = Math.Max(0, totalUsers - totalSubs);
+
+        var completedMonth = await _ctx.LessonProgress.CountAsync(p =>
+            p.IsCompleted && p.CompletedAt != null && p.CompletedAt >= monthStart);
+        var activeWeek = await _ctx.LessonProgress
+            .Where(p => p.UpdatedAt >= weekAgo)
+            .Select(p => p.UserId)
+            .Distinct()
+            .CountAsync();
+
+        var totalLessons = await _ctx.Lessons.CountAsync();
+        var withVideo = await _ctx.Lessons.CountAsync(l => l.Video != null && l.Video != "");
+        var exercises = await _ctx.Exercises.CountAsync();
+        var certificates = await _ctx.Certificates.CountAsync();
+        var bookingsMonth = await _ctx.Appointments.CountAsync(a =>
+            a.Date >= monthStart && a.Status != "Cancelled");
+        var revenueMonth = await _ctx.Receipts
+            .Where(r => r.CreatedAt >= monthStart)
+            .SumAsync(r => (decimal?)r.SubTotal) ?? 0m;
+
         var vm = new AdminStatsVm
         {
-            TotalUsers = await _ctx.Users.CountAsync(),
-            TotalSubscribers = await _ctx.Users.CountAsync(u => u.SubId != null),
-            TotalTeachers = (await _users.GetUsersInRoleAsync("Teacher")).Count,
-            TotalLessons = await _ctx.Lessons.CountAsync(),
-            LessonsWithoutVideo = await _ctx.Lessons.CountAsync(l => string.IsNullOrEmpty(l.Video)),
+            TotalUsers = totalUsers,
+            FreeUsers = freeUsers,
+            TotalSubscribers = totalSubs,
+            TotalTeachers = (await _users.GetUsersInRoleAsync("Учител")).Count,
+            TotalLessons = totalLessons,
+            LessonsWithVideo = withVideo,
+            LessonsWithoutVideo = totalLessons - withVideo,
             TotalCourses = await _ctx.Levels.CountAsync(),
-            BookingsThisMonth = await _ctx.Appointments.CountAsync(a =>
-                a.Date >= monthStart && a.Status != "Cancelled"),
+            TotalTopics = await _ctx.Topics.CountAsync(),
+            TotalExercises = exercises,
+            CompletionsThisMonth = completedMonth,
+            ActiveLearners7d = activeWeek,
+            CertificatesIssued = certificates,
+            BookingsThisMonth = bookingsMonth,
+            RevenueThisMonth = revenueMonth,
+            VideoCoveragePercent = totalLessons == 0 ? 0 : (int)Math.Round(100.0 * withVideo / totalLessons),
+            SubscriberPercent = totalUsers == 0 ? 0 : (int)Math.Round(100.0 * totalSubs / totalUsers)
         };
         return View(vm);
     }
@@ -70,8 +105,8 @@ public class AdminController : Controller
             return new AdminUserRow
             {
                 User = u,
-                IsTeacher = roles.Contains("Teacher"),
-                IsAdmin = roles.Contains("Admin"),
+                IsTeacher = roles.Contains("Учител"),
+                IsAdmin = roles.Contains("Администратор"),
                 Roles = string.Join(", ", roles)
             };
         }).ToList();
@@ -88,29 +123,29 @@ public class AdminController : Controller
             TempData["Error"] = "Въведи email.";
             return RedirectToAction(nameof(Users));
         }
-        if (!await _roles.RoleExistsAsync("Teacher"))
-            await _roles.CreateAsync(new IdentityRole("Teacher"));
+        if (!await _roles.RoleExistsAsync("Учител"))
+            await _roles.CreateAsync(new IdentityRole("Учител"));
         var u = await _users.FindByEmailAsync(email.Trim());
         if (u == null)
         {
             TempData["Error"] = "Няма потребител с този email.";
             return RedirectToAction(nameof(Users));
         }
-        if (!await _users.IsInRoleAsync(u, "Teacher"))
-            await _users.AddToRoleAsync(u, "Teacher");
-        TempData["Success"] = $"{u.Email} вече е Teacher.";
+        if (!await _users.IsInRoleAsync(u, "Учител"))
+            await _users.AddToRoleAsync(u, "Учител");
+        TempData["Success"] = $"{u.Email} вече е Учител.";
         return RedirectToAction(nameof(Users));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> MakeTeacher(string id)
     {
-        if (!await _roles.RoleExistsAsync("Teacher"))
-            await _roles.CreateAsync(new IdentityRole("Teacher"));
+        if (!await _roles.RoleExistsAsync("Учител"))
+            await _roles.CreateAsync(new IdentityRole("Учител"));
         var u = await _users.FindByIdAsync(id);
-        if (u != null && !await _users.IsInRoleAsync(u, "Teacher"))
-            await _users.AddToRoleAsync(u, "Teacher");
-        TempData["Success"] = "Teacher role added.";
+        if (u != null && !await _users.IsInRoleAsync(u, "Учител"))
+            await _users.AddToRoleAsync(u, "Учител");
+        TempData["Success"] = "Добавена роля на Учител.";
         return RedirectToAction(nameof(Users));
     }
 
@@ -118,21 +153,21 @@ public class AdminController : Controller
     public async Task<IActionResult> RemoveTeacher(string id)
     {
         var u = await _users.FindByIdAsync(id);
-        if (u != null && await _users.IsInRoleAsync(u, "Teacher"))
-            await _users.RemoveFromRoleAsync(u, "Teacher");
-        TempData["Success"] = "Teacher role removed.";
+        if (u != null && await _users.IsInRoleAsync(u, "Учител"))
+            await _users.RemoveFromRoleAsync(u, "Учител");
+        TempData["Success"] = "Премахната роля на Учител.";
         return RedirectToAction(nameof(Users));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> MakeAdmin(string id)
     {
-        if (!await _roles.RoleExistsAsync("Admin"))
-            await _roles.CreateAsync(new IdentityRole("Admin"));
+        if (!await _roles.RoleExistsAsync("Администратор"))
+            await _roles.CreateAsync(new IdentityRole("Администратор"));
         var u = await _users.FindByIdAsync(id);
-        if (u != null && !await _users.IsInRoleAsync(u, "Admin"))
-            await _users.AddToRoleAsync(u, "Admin");
-        TempData["Success"] = "Admin role added.";
+        if (u != null && !await _users.IsInRoleAsync(u, "Администратор"))
+            await _users.AddToRoleAsync(u, "Администратор");
+        TempData["Success"] = "Добавена роля на Администратор.";
         return RedirectToAction(nameof(Users));
     }
 
@@ -153,7 +188,7 @@ public class AdminController : Controller
         if (id != model.Id) return BadRequest();
         _ctx.Update(model);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Plan saved.";
+        TempData["Success"] = "Планът е запазен.";
         return RedirectToAction(nameof(Plans));
     }
 
@@ -165,7 +200,7 @@ public class AdminController : Controller
         {
             _ctx.Subs.Remove(plan);
             await _ctx.SaveChangesAsync();
-            TempData["Success"] = "Plan deleted.";
+            TempData["Success"] = "Засечен план.";
         }
         return RedirectToAction(nameof(Plans));
     }
@@ -180,7 +215,7 @@ public class AdminController : Controller
         if (model.Id == 0) _ctx.AppointmentPlans.Add(model);
         else _ctx.Update(model);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Session plan saved.";
+        TempData["Success"] = "Запазен план за сесия.";
         return RedirectToAction(nameof(SessionPlans));
     }
 
@@ -203,7 +238,7 @@ public class AdminController : Controller
         DurationMinutes = 60,
         IsPublic = true,
         DiscordChannel = "#public-sessions",
-        Title = "Q&A session"
+        Title = "Сесии за въпроси и отговори"
     });
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -212,7 +247,7 @@ public class AdminController : Controller
         model.IsPublic = true;
         _ctx.Schedules.Add(model);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Public session created.";
+        TempData["Success"] = "Създадена публична сесия.";
         return RedirectToAction(nameof(PublicSessions));
     }
 
@@ -228,24 +263,4 @@ public class AdminController : Controller
     public async Task<IActionResult> Bookings() =>
         View(await _ctx.Appointments.Include(a => a.User).Include(a => a.AppointmentPlan)
             .OrderByDescending(a => a.Date).Take(100).ToListAsync());
-}
-
-
-public class AdminStatsVm
-{
-    public int TotalUsers { get; set; }
-    public int TotalSubscribers { get; set; }
-    public int TotalTeachers { get; set; }
-    public int TotalLessons { get; set; }
-    public int LessonsWithoutVideo { get; set; }
-    public int TotalCourses { get; set; }
-    public int BookingsThisMonth { get; set; }
-}
-
-public class AdminUserRow
-{
-    public User User { get; set; } = null!;
-    public bool IsTeacher { get; set; }
-    public bool IsAdmin { get; set; }
-    public string Roles { get; set; } = "";
 }

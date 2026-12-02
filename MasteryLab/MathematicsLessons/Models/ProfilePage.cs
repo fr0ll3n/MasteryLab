@@ -1,5 +1,5 @@
 using MathematicsLessons.Infrastructure.Data.Entities;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services.Interfaces;
 
 namespace MathematicsLessons.Models;
 

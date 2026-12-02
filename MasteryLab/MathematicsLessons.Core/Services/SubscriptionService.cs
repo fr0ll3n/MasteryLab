@@ -1,10 +1,10 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace MathematicsLessons.Services;
+namespace MathematicsLessons.Core.Services;
 
 public class SubscriptionService : ISubscriptionService
 {

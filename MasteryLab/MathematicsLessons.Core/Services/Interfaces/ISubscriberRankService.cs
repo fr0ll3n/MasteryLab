@@ -1,6 +1,6 @@
 using MathematicsLessons.Infrastructure.Data.Entities;
 
-namespace MathematicsLessons.Services.Interfaces;
+namespace MathematicsLessons.Core.Services.Interfaces;
 
 public interface ISubscriberRankService
 {

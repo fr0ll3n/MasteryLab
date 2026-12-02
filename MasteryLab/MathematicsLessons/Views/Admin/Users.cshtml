@@ -1,9 +1,9 @@
-@model List<MathematicsLessons.Controllers.AdminUserRow>
+@model List<MathematicsLessons.Models.AdminUserRow>
 @{ ViewData["Title"] = "Потребители"; }
 <h1 class="h4 fw-bold mb-3">Потребители и роли</h1>
 
 <div class="card p-3 mb-4">
-  <h2 class="h6">Направи Teacher по email</h2>
+  <h2 class="h6">Направи Учител по email</h2>
   <form asp-action="MakeTeacherByEmail" method="post" class="row g-2 align-items-end">
     @Html.AntiForgeryToken()
     <div class="col-md-8">
@@ -11,7 +11,7 @@
       <input name="email" type="email" class="form-control" placeholder="teacher@email.com" required />
     </div>
     <div class="col-md-4">
-      <button type="submit" class="btn btn-primary w-100">Задай Teacher</button>
+      <button type="submit" class="btn btn-primary w-100">Задай Учител</button>
     </div>
   </form>
 </div>
@@ -29,28 +29,28 @@
   <tr>
     <td>@r.User.Email</td>
     <td>@r.User.FirstName @r.User.LastName</td>
-    <td>@(r.User.Sub?.Type ?? "Free")</td>
+    <td>@(r.User.Sub?.Type ?? "Безплатен")</td>
     <td>@r.Roles</td>
     <td class="text-nowrap">
       @if (!r.IsTeacher)
       {
         <form asp-action="MakeTeacher" method="post" class="d-inline">@Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@r.User.Id" />
-          <button type="submit" class="btn btn-sm btn-primary">Teacher</button>
+          <button type="submit" class="btn btn-sm btn-primary">Учител</button>
         </form>
       }
       else
       {
         <form asp-action="RemoveTeacher" method="post" class="d-inline">@Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@r.User.Id" />
-          <button type="submit" class="btn btn-sm btn-outline-secondary">Махни Teacher</button>
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Махни Учител</button>
         </form>
       }
       @if (!r.IsAdmin)
       {
         <form asp-action="MakeAdmin" method="post" class="d-inline">@Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@r.User.Id" />
-          <button type="submit" class="btn btn-sm btn-warning">Admin</button>
+          <button type="submit" class="btn btn-sm btn-warning">Администратор</button>
         </form>
       }
     </td>

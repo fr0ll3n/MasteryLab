@@ -1,4 +1,5 @@
 using MathematicsLessons.Infrastructure.Data.Entities;
+using MathematicsLessons.Core.Services;
 
 namespace MathematicsLessons.Models;
 
@@ -16,5 +17,6 @@ public class LessonPage
     public bool CanPractice { get; set; }
     public bool? PracticeCorrect { get; set; }
     public string? PracticeMessage { get; set; }
-    public List<Exercise> Exercises { get; set; } = new();
+    /// Randomized set for this attempt (session-backed).
+    public List<RuntimeExercise> Exercises { get; set; } = new();
 }

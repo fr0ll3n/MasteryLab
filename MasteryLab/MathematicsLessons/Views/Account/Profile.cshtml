@@ -1,11 +1,11 @@
 @model MathematicsLessons.Models.ProfilePage
 @{
-    ViewData["Title"] = "Profile";
+    ViewData["Title"] = "Профил";
     var rank = Model.Rank;
     var rankName = rank?.Name ?? "Member";
 }
 <h1 class="page-title">Profile</h1>
-<p class="page-lead">Your progress on MasteryLab</p>
+<p class="page-lead">Прогресът ти в MasteryLab</p>
 
 <div class="row g-4">
   <div class="col-lg-4">
@@ -26,15 +26,15 @@
           @if (Model.User.Sub != null)
           { <span class="badge-soft green ms-1">@Model.User.Sub.Type</span> }
           else
-          { <span class="badge-soft ms-1">Free</span> }
+          { <span class="badge-soft ms-1">Безплатен</span> }
         </div>
         @if (rank != null && rank.MonthsSubscribed > 0)
         {
           <p class="small text-muted mb-0">Subscriber for @rank.MonthsSubscribed month(s)</p>
         }
         <hr />
-        <a class="btn btn-sm btn-outline-secondary me-1" asp-controller="Classroom" asp-action="Review">Weak spots</a>
-        <a class="btn btn-sm btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
+        <a class="btn btn-sm btn-outline-secondary me-1" asp-controller="Classroom" asp-action="Review">Слаби места</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index">Настройки на акаунта</a>
       </div>
     </div>
   </div>
@@ -43,19 +43,19 @@
     <div class="row g-3 mb-3">
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Points</div>
+          <div class="small text-muted">Точки</div>
           <div class="h3 mb-0">@Model.User.Points</div>
         </div></div>
       </div>
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Completed lessons</div>
+          <div class="small text-muted">Преминати уроци</div>
           <div class="h3 mb-0">@Model.CompletedLessons</div>
         </div></div>
       </div>
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Day streak</div>
+          <div class="small text-muted">Активност (поредни дни)</div>
           <div class="h3 mb-0">@Model.User.StreakDays</div>
         </div></div>
       </div>
@@ -66,7 +66,7 @@
         <h2 class="h6 fw-bold mb-3">Certificates</h2>
         @if (Model.Certificates == null || !Model.Certificates.Any())
         {
-          <p class="text-muted mb-0 small">Finish every lesson in a level to earn a certificate.</p>
+          <p class="text-muted mb-0 small">Завърши всички уроци от нивото, за да вземеш сертифицат.</p>
         }
         else
         {
@@ -89,10 +89,10 @@
 
     <div class="card">
       <div class="card-body">
-        <h2 class="h6 fw-bold mb-2">Loyalty ranks (Math Enthusiast)</h2>
+        <h2 class="h6 fw-bold mb-2">лоялни ранкове (Mат ентусиаст)</h2>
         <p class="small text-muted">Months subscribed unlock badges:</p>
         <div class="d-flex flex-wrap gap-2">
-          @foreach (var (name, need) in new[] { ("Bronze","3"), ("Silver","5"), ("Gold","8"), ("Emerald","12"), ("Diamond","15"), ("Master","24") })
+          @foreach (var (name, need) in new[] { ("Бронзов","3"), ("Сребърен","5"), ("Златен","8"), ("Изумруд","12"), ("Диамант","15"), ("Майстор","24") })
           {
             var active = rank != null && rank.MonthsSubscribed >= int.Parse(need);
             <span class="badge-soft @(active ? "green" : "")">@name · @need mo</span>

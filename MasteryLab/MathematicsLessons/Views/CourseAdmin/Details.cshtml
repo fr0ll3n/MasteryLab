@@ -3,10 +3,10 @@
 <h1>@Model.Name <small>(@Model.GradeRange)</small></h1>
 <p>@Model.Description</p>
 <p>
-<a asp-action="Edit" asp-route-id="@Model.Id">Edit course</a> |
-<a asp-action="Sections" asp-route-courseId="@Model.Id">Manage sections</a> |
-<a asp-action="CreateSection" asp-route-courseId="@Model.Id">Add section</a> |
-<a asp-action="Index">Back</a>
+<a asp-action="Edit" asp-route-id="@Model.Id">Редактирай курс</a>
+<a asp-action="Sections" asp-route-courseId="@Model.Id">Управление на раздели</a> |
+<a asp-action="CreateSection" asp-route-courseId="@Model.Id">Добави раздел</a> |
+<a asp-action="Index">Назад</a>
 </p>
 @foreach (var s in Model.Topics.OrderBy(t => t.SortOrder)) {
   <h3>@s.Name</h3>
@@ -18,5 +18,5 @@
     </li>
   }
   </ul>
-  <p><a asp-action="CreateLesson" asp-route-sectionId="@s.Id">Add lesson</a> | <a asp-action="Lessons" asp-route-sectionId="@s.Id">All lessons</a></p>
+  <p><a asp-action="CreateLesson" asp-route-sectionId="@s.Id">Добави урок</a> | <a asp-action="Lessons" asp-route-sectionId="@s.Id">Всички уроци</a></p>
 }

@@ -1,8 +1,8 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Certificate
 @{
-  ViewData["Title"] = "Certificate";
+  ViewData["Title"] = "Сертификат";
   Layout = "/Views/Shared/_Layout.cshtml";
-  var name = ViewBag.DisplayName as string ?? "Student";
+  var name = ViewBag.DisplayName as string ?? "Студент";
 }
 <style>
   .cert-sheet {
@@ -17,16 +17,16 @@
   }
 </style>
 <div class="no-print mb-3 d-flex gap-2">
-  <a class="btn btn-outline-secondary btn-sm" asp-action="Profile">← Profile</a>
-  <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+  <a class="btn btn-outline-secondary btn-sm" asp-action="Profile">← Профил</a>
+  <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Принтирай / Запази PDF</button>
 </div>
 <div class="cert-sheet">
   <div class="pz-pill" style="color:var(--br-primary)">MasteryLab</div>
-  <h1 class="mt-2">Certificate of completion</h1>
-  <p class="text-muted mb-4">This certifies that</p>
+  <h1 class="mt-2">Сертификат за завършване</h1>
+  <p class="text-muted mb-4">С настоящото се удостоверява, че</p>
   <p class="h3 fw-bold mb-3">@name</p>
-  <p class="text-muted mb-1">has completed the path</p>
+  <p class="text-muted mb-1">е преминал целия път</p>
   <p class="h4 fw-bold" style="color:var(--br-primary)">@(Model.Level?.Name ?? ("Level " + Model.LevelId))</p>
-  <p class="small text-muted mt-4">Issued @Model.IssuedAt.ToLocalTime().ToString("dd MMMM yyyy")</p>
-  <p class="small text-muted">Code: <strong>@Model.Code</strong></p>
+  <p class="small text-muted mt-4">Издаден @Model.IssuedAt.ToLocalTime().ToString("dd MMMM yyyy")</p>
+  <p class="small text-muted">Код: <strong>@Model.Code</strong></p>
 </div>

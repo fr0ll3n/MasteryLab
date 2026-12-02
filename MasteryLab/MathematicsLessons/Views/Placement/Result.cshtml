@@ -1,18 +1,18 @@
 @{
-  ViewData["Title"] = "Placement result";
-  var name = ViewBag.LevelName as string ?? "Beginner";
-  var id = ViewBag.LevelId as int? ?? 1;
-  var range = ViewBag.GradeRange as string ?? "";
-  var score = ViewBag.Score as int? ?? 0;
+    ViewData["Title"] = "Резултат · тест за ниво";
+    var score = ViewBag.Score as int? ?? 0;
+    var max = ViewBag.MaxScore as int? ?? 150;
+    var band = ViewBag.BandLabel as string ?? "";
+    var levelName = ViewBag.LevelName as string ?? "";
+    var levelId = ViewBag.LevelId as int? ?? 1;
+    var gradeRange = ViewBag.GradeRange as string ?? "";
 }
-<div class="text-center mb-4">
-  <div class="pz-pill" style="color:var(--br-primary)">Recommended path</div>
-  <h1 class="page-title">@name</h1>
-  <p class="page-lead mx-auto">@range · score @score / 9</p>
+<h1 class="page-title">Резултат</h1>
+<p class="page-lead">Точки: <strong>@score / @max</strong></p>
+<p>Най-висока успешна лента: <strong>@band</strong></p>
+<p>Препоръчан курс: <strong>@levelName</strong> <span class="text-muted">(@gradeRange)</span></p>
+<div class="hp-cta mt-3">
+    <a class="btn btn-primary" asp-controller="Classroom" asp-action="Level" asp-route-id="@levelId">Към препоръчаното ниво</a>
+    <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Нов опит</a>
 </div>
-<div class="card mb-3"><div class="card-body text-center p-4">
-  <p class="text-muted mb-3">Start here, or browse the full catalog. Free accounts still unlock only the first Beginner lesson until Premium.</p>
-  <a class="btn btn-primary me-2" asp-controller="Classroom" asp-action="Level" asp-route-id="@id">Open @name</a>
-  <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">All courses</a>
-  <a class="btn btn-outline-secondary ms-2" asp-action="Index">Retake</a>
-</div></div>

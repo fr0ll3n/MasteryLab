@@ -5,7 +5,7 @@
 
 @if (Model == null || !Model.Any())
 {
-    <div class="alert alert-warning">No plans. Use <strong>Load demo courses + prices</strong> on the admin home page.</div>
+    <div class="alert alert-warning">Няма планове. Използвай <strong>Зареждане на курсове + цени</strong> на администраторската начална страница.</div>
 }
 @foreach (var p in Model ?? Enumerable.Empty<Sub>())
 {
@@ -15,8 +15,8 @@
                 <strong>@p.Type</strong>
                 <div class="small text-muted">@p.Description</div>
                 <div class="mt-1">
-                    <span class="badge-soft">@p.PricePerMonth.ToString("0.00") BGN/mo</span>
-                    <span class="badge-soft ml-1">@p.PricePerYear.ToString("0.00") BGN/yr</span>
+                    <span class="badge-soft">@p.PricePerMonth.ToString("0.00") EUR/месечно</span>
+                    <span class="badge-soft ml-1">@p.PricePerYear.ToString("0.00") EUR/годиншно</span>
                     @if (p.IncludesPrivateSessions)
                     {
                         <span class="small text-muted ml-2">Private sessions: @p.MaxSessionsPerMonth / month</span>
@@ -24,12 +24,12 @@
                 </div>
             </div>
             <div class="mt-2 mt-md-0">
-                <a class="btn btn-sm btn-primary" asp-action="EditPlan" asp-route-id="@p.Id">Edit</a>
+                <a class="btn btn-sm btn-primary" asp-action="EditPlan" asp-route-id="@p.Id">Редактирай</a>
                 <form asp-action="DeletePlan" method="post" class="d-inline"
-                      onsubmit="return confirm('Delete this plan?');">
+                      onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този план?');">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@p.Id" />
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">Delete</button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Изтрий</button>
                 </form>
             </div>
         </div>

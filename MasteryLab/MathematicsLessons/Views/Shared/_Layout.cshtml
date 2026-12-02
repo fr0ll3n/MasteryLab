@@ -36,27 +36,28 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 @if (User.IsInRole("Admin"))
 {
     <div class="admin-bar">
         <div class="container">
             <span class="admin-bar-label">Admin</span>
-            <a asp-controller="Admin" asp-action="Index">Panel</a>
-            <a asp-controller="Admin" asp-action="Users">Users</a>
-            <a asp-controller="Admin" asp-action="Plans">Prices</a>
-            <a asp-controller="Admin" asp-action="SessionPlans">Sessions</a>
-            <a asp-controller="CourseAdmin" asp-action="Index">Courses</a>
-            <a asp-controller="Admin" asp-action="Bookings">Bookings</a>
+            <a asp-controller="Admin" asp-action="Index">Панел</a>
+            <a asp-controller="Admin" asp-action="Users">Потребители</a>
+            <a asp-controller="Admin" asp-action="Plans">Цени</a>
+            <a asp-controller="Admin" asp-action="SessionPlans">Сесии (цена)</a>
+            <a asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
+            <a asp-controller="Admin" asp-action="Bookings">Резервации</a>
         </div>
     </div>
 }
 <header class="site-header">
     <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+            <span class="navbar-brand d-flex align-items-center gap-2">
                 <img src="~/images/logo.png" alt="MasteryLab" class="brand-logo" width="40" height="40" />
                 <span>Mastery<span>Lab</span></span>
-            </a>
+            </span>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -64,32 +65,38 @@
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Classroom" asp-action="Index">Courses</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Placement" asp-action="Index">Placement</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Начало</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Classroom" asp-action="Index">Курсове</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Placement" asp-action="Index">Тест за ниво</a></li>
                         @if (isSub)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Private lesson</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Частен урок</a></li>
                         }
-                        <li class="nav-item"><a class="nav-link" asp-controller="Sessions" asp-action="Index">Discord</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Subscription" asp-action="Plans">Premium</a></li>
+                        @if (isSub || User.IsInRole("Teacher") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Sessions" asp-action="Index">Публични сесии</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Subscription" asp-action="Plans">Планове</a></li>
                         <li class="nav-item">
                           <a class="nav-link" asp-controller="Notifications" asp-action="Index">
-                            Alerts@(unreadNotif > 0 ? $" ({unreadNotif})" : "")
+                            Известия@(unreadNotif > 0 ? $" ({unreadNotif})" : "")
                           </a>
                         </li>
                         @if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Teacher" asp-action="Dashboard">Teacher</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="CourseAdmin" asp-action="Index">Manage</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Teacher" asp-action="Dashboard">Учител</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a></li>
                         }
                     </ul>
                 }
                 else
                 {
-                    <ul class="navbar-nav me-auto"></ul>
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Начало</a></li>
+                    </ul>
                 }
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button" id="themeToggle" aria-label="Toggle color theme">Dark</button>
+                    <button type="button" id="themeToggle" aria-label="Смени тема">Тъмна</button>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -120,7 +127,7 @@
           <div class="small fw-bold mb-1">Навигация</div>
           <a class="d-block small mb-1" asp-controller="Classroom" asp-action="Index">Курсове</a>
           <a class="d-block small mb-1" asp-controller="Subscription" asp-action="Plans">Цени</a>
-          <a class="d-block small mb-1" asp-controller="Placement" asp-action="Index">Placement</a>
+          <a class="d-block small mb-1" asp-controller="Placement" asp-action="Index">Тест за ниво</a>
         </div>
         <div class="col-6 col-md-2">
           <div class="small fw-bold mb-1">Инфо</div>

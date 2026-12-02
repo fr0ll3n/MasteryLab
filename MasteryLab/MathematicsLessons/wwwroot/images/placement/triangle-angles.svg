@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="200" viewBox="0 0 280 200">
+  <rect width="280" height="200" fill="#f7f5f0"/>
+  <polygon points="140,30 40,170 240,170" fill="none" stroke="#1e5a8a" stroke-width="3"/>
+  <text x="50" y="165" font-family="Arial" font-size="13" fill="#333">70°</text>
+  <text x="200" y="165" font-family="Arial" font-size="13" fill="#333">70°</text>
+  <text x="130" y="55" font-family="Arial" font-size="13" fill="#333">?</text>
+</svg>

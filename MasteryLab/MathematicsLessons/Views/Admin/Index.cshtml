@@ -1,103 +1,85 @@
-@model MathematicsLessons.Controllers.AdminStatsVm
-@{ ViewData["Title"] = "Admin panel"; }
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-  <div>
-    <h1 class="page-title mb-0">Admin panel</h1>
-    <p class="text-muted small mb-0">Only users with Admin role (OwnerEmail).</p>
-  </div>
+@model MathematicsLessons.Models.AdminStatsVm
+@{
+    ViewData["Title"] = "Admin";
+}
+<h1 class="page-title">Административен преглед</h1>
+<p class="page-lead">Данни в реално време за MasteryLab — потребители, учебна активност, обхват на съдържанието и резервации.</p>
+
+<p class="section-label">Птребители и планове</p>
+<div class="stats-grid mb-4">
+    <div class="stat-card">
+        <div class="k">Total accounts</div>
+        <div class="v">@Model.TotalUsers</div>
+        <div class="h">@Model.FreeUsers безплатни · @Model.TotalSubscribers абонирали</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Subscribers</div>
+        <div class="v">@Model.TotalSubscribers</div>
+        <div class="h">@Model.SubscriberPercent% от всички потребители</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Teachers</div>
+        <div class="v">@Model.TotalTeachers</div>
+        <div class="h">Може да качваш и редактираш уроци</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Revenue (month)</div>
+        <div class="v">@Model.RevenueThisMonth.ToString("0")</div>
+        <div class="h">EUR from постъпления този месец</div>
+    </div>
 </div>
 
-<div class="row mb-4">
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Users</div>
-    <div class="h4 mb-0">@Model.TotalUsers</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Math Enthusiast</div>
-    <div class="h4 mb-0">@Model.TotalSubscribers</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Teachers</div>
-    <div class="h4 mb-0">@Model.TotalTeachers</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Courses</div>
-    <div class="h4 mb-0">@Model.TotalCourses</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Lessons</div>
-    <div class="h4 mb-0">@Model.TotalLessons</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Without video</div>
-    <div class="h4 mb-0">@Model.LessonsWithoutVideo</div>
-  </div></div></div>
-  <div class="col-6 col-md-3 mb-3"><div class="card"><div class="card-body">
-    <div class="small text-muted">Bookings (month)</div>
-    <div class="h4 mb-0">@Model.BookingsThisMonth</div>
-  </div></div></div>
+<p class="section-label">Learning activity</p>
+<div class="stats-grid mb-4">
+    <div class="stat-card">
+        <div class="k">Active (7 days)</div>
+        <div class="v">@Model.ActiveLearners7d</div>
+        <div class="h">Потребители с напредък в урока</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Completions (month)</div>
+        <div class="v">@Model.CompletionsThisMonth</div>
+        <div class="h">Уроците завършени този месец</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Certificates</div>
+        <div class="v">@Model.CertificatesIssued</div>
+        <div class="h">Издава се, когато дадено ниво е 100%</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Bookings (month)</div>
+        <div class="v">@Model.BookingsThisMonth</div>
+        <div class="h">Планирани лични сесии</div>
+    </div>
 </div>
 
-<div class="alert alert-secondary mb-4">
-  Courses, sections, lessons, exercises and prices are seeded in the database via
-  <strong>EF migrations</strong> (<code>Update-Database</code>), not only from this panel.
-  If the catalog is empty after migrate, check that migration <em>SeedCatalog</em> was applied.
-  Optional fallback:
-  <form asp-action="LoadDemoCourses" method="post" class="d-inline"
-        onsubmit="return confirm('Only if DB catalog is empty. Continue?');">
-    @Html.AntiForgeryToken()
-    <button type="submit" class="btn btn-sm btn-outline-secondary">Fallback: Load demo in-app</button>
-  </form>
+<p class="section-label">Catalog health</p>
+<div class="stats-grid mb-4">
+    <div class="stat-card">
+        <div class="k">Курсове / раздели</div>
+        <div class="v">@Model.TotalCourses / @Model.TotalTopics</div>
+        <div class="h">Нива и тематични раздели</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Уроци</div>
+        <div class="v">@Model.TotalLessons</div>
+        <div class="h">@Model.LessonsWithVideo с видео</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Video coverage</div>
+        <div class="v">@Model.VideoCoveragePercent%</div>
+        <div class="h">@Model.LessonsWithoutVideo имат хужда от качване</div>
+    </div>
+    <div class="stat-card">
+        <div class="k">Exercises</div>
+        <div class="v">@Model.TotalExercises</div>
+        <div class="h">тренировачни инструменти в базата данни</div>
+    </div>
 </div>
 
-<h2 class="h6 text-muted text-uppercase mb-3">Manage</h2>
-<div class="row">
-  <div class="col-md-4 mb-3">
-    <a asp-action="Users" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">Users / Teachers</div>
-        <div class="small text-muted">Assign Teacher or Admin by email</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4 mb-3">
-    <a asp-action="Plans" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">Subscription prices</div>
-        <div class="small text-muted">Free &amp; Math Enthusiast — edit / delete</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4 mb-3">
-    <a asp-action="SessionPlans" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">Private lesson prices</div>
-        <div class="small text-muted">1h / 1.5h / 2h — edit / delete</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4 mb-3">
-    <a asp-controller="CourseAdmin" asp-action="Index" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">Courses content</div>
-        <div class="small text-muted">Create, edit, delete courses / sections / lessons</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4 mb-3">
-    <a asp-action="PublicSessions" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">Discord sessions</div>
-        <div class="small text-muted">Public Q&amp;A — add / remove</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4 mb-3">
-    <a asp-action="Bookings" class="card h-100 text-decoration-none">
-      <div class="card-body">
-        <div class="font-weight-bold text-dark">All bookings</div>
-        <div class="small text-muted">Private lesson reservations</div>
-      </div>
-    </a>
-  </div>
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" asp-action="Users">Manage users</a>
+    <a class="btn btn-outline-secondary" asp-controller="CourseAdmin" asp-action="Index">Съдържание на курса</a>
+    <a class="btn btn-outline-secondary" asp-action="Bookings">Резервации</a>
+    <a class="btn btn-outline-secondary" asp-action="Plans">Цени на абонамента</a>
 </div>

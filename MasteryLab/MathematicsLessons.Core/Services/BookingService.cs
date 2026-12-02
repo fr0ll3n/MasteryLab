@@ -1,10 +1,10 @@
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
-using MathematicsLessons.Services.Interfaces;
+using MathematicsLessons.Core.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace MathematicsLessons.Services;
+namespace MathematicsLessons.Core.Services;
 
 public class BookingService : IBookingService
 {
@@ -43,47 +43,78 @@ public class BookingService : IBookingService
         return map.OrderBy(kv => kv.Value).Select(kv => (kv.Key, kv.Value)).ToList();
     }
 
-    /// Busy window = [booking.Date, booking.Date + 2 hours).
-    private static (DateTime BlockStart, DateTime BlockEnd) BusyWindow(Appointment a) =>
-        (a.Date, a.Date.AddHours(IBookingService.BusyBlockHours));
-
-    private async Task<bool> TeacherFreeAsync(string teacherId, DateTime start, int durationMinutes)
+    /// Legal start hours: 8–12 (morning, session must end by 13) and 15–21 (end by 22).
+    private static IEnumerable<int> CandidateStartHours(int durationMinutes)
     {
-        // Request occupies [start, start + duration). Also enforce site rule: teacher blocked 2h from each booking start.
-        var requestEnd = start.AddMinutes(durationMinutes);
-        var active = await _ctx.Appointments.AsNoTracking()
-            .Where(a => a.TeacherId == teacherId && a.Status != "Cancelled" && a.Status != "Completed")
-            .Where(a => a.Date.Date == start.Date || a.Date >= start.AddHours(-IBookingService.BusyBlockHours))
-            .ToListAsync();
-
-        foreach (var a in active)
+        var hours = new List<int>();
+        // Morning [8, 13)
+        for (var h = IBookingService.MorningStart; h < IBookingService.MorningEnd; h++)
         {
-            var (b0, b1) = BusyWindow(a);
-            // overlap between [start, requestEnd) and busy [b0, b1)
-            if (start < b1 && requestEnd > b0)
-                return false;
+            var end = TimeSpan.FromHours(h).Add(TimeSpan.FromMinutes(durationMinutes));
+            if (end <= TimeSpan.FromHours(IBookingService.MorningEnd))
+                hours.Add(h);
         }
-        return true;
+        // Afternoon [15, 22)
+        for (var h = IBookingService.AfternoonStart; h < IBookingService.AfternoonEnd; h++)
+        {
+            var end = TimeSpan.FromHours(h).Add(TimeSpan.FromMinutes(durationMinutes));
+            if (end <= TimeSpan.FromHours(IBookingService.AfternoonEnd))
+                hours.Add(h);
+        }
+        return hours;
+    }
+
+    private static bool Overlaps(DateTime aStart, int aMinutes, DateTime bStart, int bMinutes)
+    {
+        var aEnd = aStart.AddMinutes(aMinutes);
+        var bEnd = bStart.AddMinutes(bMinutes);
+        return aStart < bEnd && bStart < aEnd;
+    }
+
+    private async Task<List<Appointment>> LoadTeacherDayAsync(string teacherId, DateTime day)
+    {
+        var from = day.Date;
+        var to = day.Date.AddDays(1);
+        return await _ctx.Appointments.AsNoTracking()
+            .Where(a => a.TeacherId == teacherId
+                        && a.Status != "Cancelled"
+                        && a.Date >= from && a.Date < to)
+            .ToListAsync();
     }
 
     public async Task<List<int>> GetAvailableHoursAsync(string teacherId, DateTime day, int durationMinutes)
     {
-        var hours = new List<int>();
-        if (day.Date < DateTime.Today) return hours;
+        var result = new List<int>();
+        if (string.IsNullOrEmpty(teacherId) || day.Date < DateTime.Today)
+            return result;
 
-        // Last start so session ends by DayEndHour (23:00)
-        var lastStart = IBookingService.DayEndHour - (int)Math.Ceiling(durationMinutes / 60.0);
-        if (lastStart < IBookingService.DayStartHour) return hours;
+        var existing = await LoadTeacherDayAsync(teacherId, day.Date);
+        var minStart = DateTime.Now.AddHours(2); // lead time
 
-        for (var h = IBookingService.DayStartHour; h <= lastStart; h++)
+        foreach (var h in CandidateStartHours(durationMinutes))
         {
             var start = day.Date.AddHours(h);
-            if (start < DateTime.Now.AddHours(2)) continue; // min 2h lead time
-            if (start.Hour < IBookingService.DayStartHour || start.Hour >= IBookingService.DayEndHour) continue;
-            if (await TeacherFreeAsync(teacherId, start, durationMinutes))
-                hours.Add(h);
+            if (start < minStart) continue;
+
+            var clash = existing.Any(a => Overlaps(start, durationMinutes, a.Date, a.DurationMinutes));
+            if (!clash) result.Add(h);
         }
-        return hours;
+        return result;
+    }
+
+    public async Task<List<DateTime>> GetAvailableDaysAsync(string teacherId, int durationMinutes, int daysAhead = 45)
+    {
+        var days = new List<DateTime>();
+        if (string.IsNullOrEmpty(teacherId)) return days;
+
+        var startDay = DateTime.Today;
+        for (var i = 0; i <= daysAhead; i++)
+        {
+            var d = startDay.AddDays(i);
+            var hours = await GetAvailableHoursAsync(teacherId, d, durationMinutes);
+            if (hours.Count > 0) days.Add(d.Date);
+        }
+        return days;
     }
 
     public async Task<(bool Ok, string Message, Appointment? Appointment)> CompletePaidBookingAsync(
@@ -94,7 +125,6 @@ public class BookingService : IBookingService
 
         var plan = await _ctx.AppointmentPlans.FindAsync(planId);
         if (plan == null) return (false, "Invalid duration plan.", null);
-
         if (string.IsNullOrWhiteSpace(teacherId))
             return (false, "Please select a teacher.", null);
 
@@ -104,19 +134,24 @@ public class BookingService : IBookingService
         if (start < DateTime.Now.AddHours(2))
             return (false, "Pick a time at least 2 hours from now.", null);
 
-        if (start.Hour < IBookingService.DayStartHour || start.Hour >= IBookingService.DayEndHour)
-            return (false, "Sessions can only start between 08:00 and 23:00.", null);
-
         var end = start.AddMinutes(plan.DurationMinutes);
-        if (end.Hour > IBookingService.DayEndHour || (end.Hour == IBookingService.DayEndHour && end.Minute > 0) || end.Date > start.Date)
-            return (false, "Session must finish by 23:00 the same day.", null);
+        var allowed = CandidateStartHours(plan.DurationMinutes).Contains(start.Hour)
+                      && start.Minute == 0
+                      && end.Date == start.Date;
+        // also ensure end fits window
+        var endTs = end.TimeOfDay;
+        var inMorning = start.Hour >= IBookingService.MorningStart && endTs <= TimeSpan.FromHours(IBookingService.MorningEnd);
+        var inAfternoon = start.Hour >= IBookingService.AfternoonStart && endTs <= TimeSpan.FromHours(IBookingService.AfternoonEnd);
+        if (!inMorning && !inAfternoon)
+            return (false, "Teachers work 08:00–13:00 and 15:00–22:00 (break 13:00–15:00).", null);
 
         var used = await SessionsUsedThisMonthAsync(user.Id);
         if (used >= user.Sub.MaxSessionsPerMonth)
             return (false, $"Monthly private-session limit reached ({user.Sub.MaxSessionsPerMonth}).", null);
 
-        if (!await TeacherFreeAsync(teacherId, start, plan.DurationMinutes))
-            return (false, "That teacher is not available in this 2-hour window. Pick another time or teacher.", null);
+        var freeHours = await GetAvailableHoursAsync(teacherId, start.Date, plan.DurationMinutes);
+        if (!freeHours.Contains(start.Hour))
+            return (false, "That slot is taken or outside working hours. Choose another time.", null);
 
         await using var tx = await _ctx.Database.BeginTransactionAsync();
 
@@ -147,7 +182,7 @@ public class BookingService : IBookingService
         await tx.CommitAsync();
 
         await _notify.NotifyAsync(user.Id, "Private session booked",
-            $"{start:dd MMM HH:mm} · {plan.Name} with teacher. Meet link on session page.",
+            $"{start:dd MMM HH:mm} · {plan.Name}. Open the session page for the meet link.",
             $"/Booking/Session/{appt.Id}");
 
         return (true, "Booked successfully.", appt);
