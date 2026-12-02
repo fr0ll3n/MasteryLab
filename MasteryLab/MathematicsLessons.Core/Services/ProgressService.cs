@@ -41,17 +41,20 @@ public class ProgressService : IProgressService
 
     public async Task<bool> IsLevelCompleteAsync(string userId, int levelId)
     {
-        // Single query: total lessons in the level and how many this user completed.
-        var stats = await _ctx.Lessons
+        var lessonIds = await _ctx.Lessons
             .Where(l => l.LevelId == levelId)
-            .GroupBy(l => l.LevelId)
-            .Select(g => new
-            {
-                Total = g.Count(),
-                Completed = g.Count(l => l.ProgressEntries.Any(p => p.UserId == userId && p.IsCompleted))
-            })
-            .FirstOrDefaultAsync();
+            .Select(l => l.Id)
+            .ToListAsync();
 
-        return stats is { Total: > 0 } && stats.Completed == stats.Total;
+        if (lessonIds.Count == 0)
+            return false;
+
+        var completedCount = await _ctx.LessonProgress
+            .CountAsync(p =>
+                p.UserId == userId
+                && p.IsCompleted
+                && lessonIds.Contains(p.LessonId));
+
+        return completedCount >= lessonIds.Count;
     }
 }

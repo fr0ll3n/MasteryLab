@@ -12,14 +12,14 @@
   {
     <form asp-action="MarkAllRead" method="post">
       @Html.AntiForgeryToken()
-      <button type="submit" class="btn btn-sm btn-outline-secondary">Mark all read</button>
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Отбележи всички като прочетени</button>
     </form>
   }
 </div>
 
 @if (!Model.Any())
 {
-  <div class="card"><div class="card-body text-muted">No notifications yet. Complete lessons or subscribe to see updates here.</div></div>
+  <div class="card"><div class="card-body text-muted">Все още няма известия. Завършете уроци или се абонирайте, за да виждате актуализации тук.</div></div>
 }
 else
 {
@@ -30,14 +30,14 @@ else
         <div class="d-flex flex-wrap justify-content-between gap-2">
           <div>
             <div class="fw-semibold">
-              @if (!n.IsRead) { <span class="badge-soft me-1">New</span> }
+              @if (!n.IsRead) { <span class="badge-soft me-1">Нов</span> }
               @n.Title
             </div>
             <div class="small text-muted mb-1">@n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
             <p class="mb-2 small">@n.Body</p>
             @if (!string.IsNullOrEmpty(n.Link))
             {
-              <a class="btn btn-sm btn-primary" href="@n.Link">Open</a>
+              <a class="btn btn-sm btn-primary" href="@n.Link">Отвори</a>
             }
           </div>
           @if (!n.IsRead)
@@ -45,7 +45,7 @@ else
             <form asp-action="MarkRead" method="post">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@n.Id" />
-              <button type="submit" class="btn btn-sm btn-outline-secondary">Mark read</button>
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Маркарай четене</button>
             </form>
           }
         </div>

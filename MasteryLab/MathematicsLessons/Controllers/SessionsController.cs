@@ -313,7 +313,7 @@ public class SessionsController : Controller
         {
             _ctx.SessionAttendances.Add(new SessionAttendance { UserId = me.Id, ScheduleId = id });
             await _ctx.SaveChangesAsync();
-            TempData["Success"] = "RSVP saved. Join the Voice channel when the session is live.";
+            TempData["Success"] = "RSVP е запазено. Присъединете се към гласовия канал, когато сесията започне.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -330,7 +330,7 @@ public class SessionsController : Controller
         {
             _ctx.SessionAttendances.Remove(row);
             await _ctx.SaveChangesAsync();
-            TempData["Success"] = "Left the session.";
+            TempData["Success"] = "Напусна сесията.";
         }
         return RedirectToAction(nameof(Index));
     }

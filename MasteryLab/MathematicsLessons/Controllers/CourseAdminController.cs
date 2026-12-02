@@ -62,10 +62,10 @@ public class CourseAdminController : Controller
         _ctx.Levels.Add(model);
         await _ctx.SaveChangesAsync();
         await _notify.NotifySubscribersAboutContentAsync(
-            "New course available",
-            $"{model.Name} ({model.GradeRange}) was added to the catalog.",
+            "Наличен е нов курс",
+            $"{model.Name} ({model.GradeRange}) бе добавен в каталога.",
             $"/Classroom");
-        TempData["Success"] = "Course created.";
+        TempData["Success"] = "Курсът е създаден.";
         return RedirectToAction(nameof(Details), new { id = model.Id });
     }
 
@@ -89,7 +89,7 @@ public class CourseAdminController : Controller
             "Course updated",
             $"{model.Name} was updated / fixed.",
             $"/Classroom");
-        TempData["Success"] = "Course saved.";
+        TempData["Success"] = "Курсът е запазен.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -112,7 +112,7 @@ public class CourseAdminController : Controller
         {
             _ctx.Levels.Remove(course);
             await _ctx.SaveChangesAsync();
-            TempData["Success"] = "Course deleted.";
+            TempData["Success"] = "Курсът е изтрит.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -156,9 +156,9 @@ public class CourseAdminController : Controller
         var course = await _ctx.Levels.FindAsync(model.LevelId);
         await _notify.NotifySubscribersAboutContentAsync(
             "New section",
-            $"Section \"{model.Name}\" was added to {course?.Name}.",
+            $"Section \"{model.Name}\" бе добавен към {course?.Name}.",
             $"/Classroom");
-        TempData["Success"] = "Section created.";
+        TempData["Success"] = "Расделът е създаден.";
         return RedirectToAction(nameof(Sections), new { courseId = model.LevelId });
     }
 
@@ -185,9 +185,9 @@ public class CourseAdminController : Controller
         await _ctx.SaveChangesAsync();
         await _notify.NotifySubscribersAboutContentAsync(
             "Section updated",
-            $"Section \"{model.Name}\" was updated.",
+            $"Section \"{model.Name}\" бе възобновен.",
             $"/Classroom");
-        TempData["Success"] = "Section saved.";
+        TempData["Success"] = "Разделът е запазен.";
         return RedirectToAction(nameof(Sections), new { courseId = model.LevelId });
     }
 
@@ -200,7 +200,7 @@ public class CourseAdminController : Controller
         var courseId = section.LevelId;
         _ctx.Topics.Remove(section);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Section deleted.";
+        TempData["Success"] = "Разделът е изтрит.";
         return RedirectToAction(nameof(Sections), new { courseId });
     }
 
@@ -252,10 +252,10 @@ public class CourseAdminController : Controller
         _ctx.Lessons.Add(model);
         await _ctx.SaveChangesAsync();
         await _notify.NotifySubscribersAboutContentAsync(
-            "New lesson",
-            $"Lesson \"{model.Title}\" was published.",
+            "Нов урок",
+            $"Lesson \"{model.Title}\" беше публикувано.",
             $"/Classroom/Lesson/{model.Id}");
-        TempData["Success"] = "Lesson created. Add exercises after the video next.";
+        TempData["Success"] = "Урокът е създаден. Следващата стъпка е да добавите упражнения след видеото.";
         return RedirectToAction(nameof(Exercises), new { lessonId = model.Id });
     }
 
@@ -307,9 +307,9 @@ public class CourseAdminController : Controller
         await _ctx.SaveChangesAsync();
         await _notify.NotifySubscribersAboutContentAsync(
             "Lesson updated",
-            $"\"{existing.Title}\" was fixed / updated.",
+            $"\"{existing.Title}\" беше поправено / актуализирано.",
             $"/Classroom/Lesson/{id}");
-        TempData["Success"] = "Lesson saved.";
+        TempData["Success"] = "Урокът е запазен.";
         return RedirectToAction(nameof(Lessons), new { sectionId = existing.TopicId });
     }
 
@@ -322,7 +322,7 @@ public class CourseAdminController : Controller
         var sectionId = lesson.TopicId;
         _ctx.Lessons.Remove(lesson);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Lesson deleted.";
+        TempData["Success"] = "Урокът е изтрит.";
         return RedirectToAction(nameof(Lessons), new { sectionId });
     }
 
@@ -360,7 +360,7 @@ public class CourseAdminController : Controller
         }
         _ctx.Exercises.Add(model);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Exercise added (shown after the video).";
+        TempData["Success"] = "Добавено упражнение (показано след видеото).";
         return RedirectToAction(nameof(Exercises), new { lessonId = model.LessonId });
     }
 
@@ -385,7 +385,7 @@ public class CourseAdminController : Controller
         }
         _ctx.Update(model);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Exercise saved.";
+        TempData["Success"] = "Упражнението е запазено.";
         return RedirectToAction(nameof(Exercises), new { lessonId = model.LessonId });
     }
 
@@ -398,7 +398,7 @@ public class CourseAdminController : Controller
         var lessonId = ex.LessonId;
         _ctx.Exercises.Remove(ex);
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Exercise deleted.";
+        TempData["Success"] = "Упражнението е изтрито.";
         return RedirectToAction(nameof(Exercises), new { lessonId });
     }
 }

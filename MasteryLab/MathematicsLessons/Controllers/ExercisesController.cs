@@ -54,12 +54,12 @@ public class ExercisesController : Controller
                     await _points.AwardAsync(me, exercise.PointsReward, "Exercise correct");
             }
             ViewBag.IsCorrect = true;
-            ViewBag.FeedbackMessage = $"Correct! +{exercise.PointsReward} points.";
+            ViewBag.FeedbackMessage = $"Правилно! +{exercise.PointsReward} точки.";
         }
         else
         {
             ViewBag.IsCorrect = false;
-            ViewBag.FeedbackMessage = exercise.Hint ?? "Not quite right.";
+            ViewBag.FeedbackMessage = exercise.Hint ?? "Грешно!";
         }
         return View("Feedback", exercise);
     }

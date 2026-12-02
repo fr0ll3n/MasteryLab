@@ -56,7 +56,7 @@ public class AdminController : Controller
             TotalUsers = totalUsers,
             FreeUsers = freeUsers,
             TotalSubscribers = totalSubs,
-            TotalTeachers = (await _users.GetUsersInRoleAsync("Учител")).Count,
+            TotalTeachers = (await _users.GetUsersInRoleAsync("Teacher")).Count,
             TotalLessons = totalLessons,
             LessonsWithVideo = withVideo,
             LessonsWithoutVideo = totalLessons - withVideo,
@@ -105,8 +105,8 @@ public class AdminController : Controller
             return new AdminUserRow
             {
                 User = u,
-                IsTeacher = roles.Contains("Учител"),
-                IsAdmin = roles.Contains("Администратор"),
+                IsTeacher = roles.Contains("Teacher"),
+                IsAdmin = roles.Contains("Admin"),
                 Roles = string.Join(", ", roles)
             };
         }).ToList();
@@ -123,16 +123,16 @@ public class AdminController : Controller
             TempData["Error"] = "Въведи email.";
             return RedirectToAction(nameof(Users));
         }
-        if (!await _roles.RoleExistsAsync("Учител"))
-            await _roles.CreateAsync(new IdentityRole("Учител"));
+        if (!await _roles.RoleExistsAsync("Teacher"))
+            await _roles.CreateAsync(new IdentityRole("Teacher"));
         var u = await _users.FindByEmailAsync(email.Trim());
         if (u == null)
         {
             TempData["Error"] = "Няма потребител с този email.";
             return RedirectToAction(nameof(Users));
         }
-        if (!await _users.IsInRoleAsync(u, "Учител"))
-            await _users.AddToRoleAsync(u, "Учител");
+        if (!await _users.IsInRoleAsync(u, "Teacher"))
+            await _users.AddToRoleAsync(u, "Teacher");
         TempData["Success"] = $"{u.Email} вече е Учител.";
         return RedirectToAction(nameof(Users));
     }
@@ -141,10 +141,10 @@ public class AdminController : Controller
     public async Task<IActionResult> MakeTeacher(string id)
     {
         if (!await _roles.RoleExistsAsync("Учител"))
-            await _roles.CreateAsync(new IdentityRole("Учител"));
+            await _roles.CreateAsync(new IdentityRole("Teacher"));
         var u = await _users.FindByIdAsync(id);
-        if (u != null && !await _users.IsInRoleAsync(u, "Учител"))
-            await _users.AddToRoleAsync(u, "Учител");
+        if (u != null && !await _users.IsInRoleAsync(u, "Teacher"))
+            await _users.AddToRoleAsync(u, "Teacher");
         TempData["Success"] = "Добавена роля на Учител.";
         return RedirectToAction(nameof(Users));
     }
@@ -153,8 +153,8 @@ public class AdminController : Controller
     public async Task<IActionResult> RemoveTeacher(string id)
     {
         var u = await _users.FindByIdAsync(id);
-        if (u != null && await _users.IsInRoleAsync(u, "Учител"))
-            await _users.RemoveFromRoleAsync(u, "Учител");
+        if (u != null && await _users.IsInRoleAsync(u, "Teacher"))
+            await _users.RemoveFromRoleAsync(u, "Teacher");
         TempData["Success"] = "Премахната роля на Учител.";
         return RedirectToAction(nameof(Users));
     }
@@ -162,11 +162,11 @@ public class AdminController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> MakeAdmin(string id)
     {
-        if (!await _roles.RoleExistsAsync("Администратор"))
-            await _roles.CreateAsync(new IdentityRole("Администратор"));
+        if (!await _roles.RoleExistsAsync("Admin"))
+            await _roles.CreateAsync(new IdentityRole("Admin"));
         var u = await _users.FindByIdAsync(id);
-        if (u != null && !await _users.IsInRoleAsync(u, "Администратор"))
-            await _users.AddToRoleAsync(u, "Администратор");
+        if (u != null && !await _users.IsInRoleAsync(u, "Admin"))
+            await _users.AddToRoleAsync(u, "Admin");
         TempData["Success"] = "Добавена роля на Администратор.";
         return RedirectToAction(nameof(Users));
     }

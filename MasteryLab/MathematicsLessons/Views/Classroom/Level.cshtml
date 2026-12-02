@@ -5,13 +5,13 @@
     var firstOpen = true;
 }
 
-<a class="course-back" asp-action="Index">← All courses</a>
+<a class="course-back" asp-action="Index">← Всички курсове</a>
 
 @if (!Model.IsUnlocked && !isStaff)
 {
     <div class="alert alert-warning">
-        This course is locked. Finish the previous level or get
-        <a asp-controller="Subscription" asp-action="Plans">Math Enthusiast</a>.
+        Този курс е заключен. Завършете предишното ниво или получете
+        <a asp-controller="Subscription" asp-action="Plans">Математически ентусиаст</a>.
     </div>
 }
 else
@@ -52,7 +52,7 @@ else
                                             }
                                             else if (string.IsNullOrEmpty(row.Lesson.Video) && isStaff)
                                             {
-                                                <span class="small" style="color:#e8c96a">Upload</span>
+                                                <span class="small" style="color:#e8c96a">Качване</span>
                                             }
                                         </a>
                                     }
@@ -81,12 +81,12 @@ else
                 {
                     <a class="btn btn-sm btn-outline-secondary"
                        asp-controller="CourseAdmin" asp-action="Sections"
-                       asp-route-courseId="@Model.Level.Id">Edit sections</a>
+                       asp-route-courseId="@Model.Level.Id">Редактиране на раздели</a>
                 }
             </div>
             <p class="text-muted" style="max-width:36rem">@Model.Level.Description</p>
             <p class="small text-muted mb-0">
-                Open a section on the left, then pick a lesson. Completed lessons show a green check.
+                Отворете раздел вляво, след което изберете урок. Завършените уроци са отбелязани със зелена отметка..
             </p>
         </div>
     </div>

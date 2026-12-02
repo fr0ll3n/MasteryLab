@@ -38,7 +38,7 @@ public class BillingController : Controller
             {
                 Date = a.Receipt!.CreatedAt,
                 Kind = a.Receipt.Kind,
-                Description = $"Session: {a.AppointmentPlan.Name} on {a.Date:dd MMM yyyy HH:mm}",
+                Description = $"Сесия: {a.AppointmentPlan.Name} на {a.Date:dd MMM yyyy HH:mm}",
                 Amount = a.Receipt.SubTotal - a.Receipt.Discount,
                 Status = a.Status
             })

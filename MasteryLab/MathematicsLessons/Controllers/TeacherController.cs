@@ -178,7 +178,7 @@ public class TeacherController : Controller
         {
             _ctx.TeacherStudents.Add(new TeacherStudent { TeacherId = me.Id, StudentId = studentId });
             await _ctx.SaveChangesAsync();
-            TempData["Success"] = "Student assigned to you.";
+            TempData["Success"] = "Ученик, назначен при вас.";
         }
         return RedirectToAction(nameof(Student), new { id = studentId });
     }

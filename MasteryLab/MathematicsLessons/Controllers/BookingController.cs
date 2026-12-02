@@ -33,7 +33,7 @@ public class BookingController : Controller
     private async Task<IActionResult?> EnsureSubscriberAsync(User me)
     {
         if (_subs.CanBookPrivateSessions(me)) return null;
-        TempData["Error"] = "Private lessons are only for Monthly / Annual subscribers. Free accounts cannot book.";
+        TempData["Error"] = "личните уроци са само за Месечни / Годишни абонаменти. Безплатни акаунти не могат да запазят срещи.";
         return RedirectToAction("Plans", "Subscription");
     }
 
@@ -48,7 +48,7 @@ public class BookingController : Controller
         var used = await _booking.SessionsUsedThisMonthAsync(me.Id);
         var mine = await _ctx.Appointments.Include(a => a.AppointmentPlan).Include(a => a.Receipt)
             .Where(a => a.UserId == me.Id).OrderByDescending(a => a.Date).ToListAsync();
-        var upcoming = mine.Where(a => a.Status is "Booked" or "InProgress" && a.Date.AddMinutes(a.DurationMinutes) >= DateTime.Now)
+        var upcoming = mine.Where(a => a.Status is "Запазен" or "В прогрес..." && a.Date.AddMinutes(a.DurationMinutes) >= DateTime.Now)
             .OrderBy(a => a.Date).FirstOrDefault();
 
         return View(new BookingPage
@@ -81,7 +81,7 @@ public class BookingController : Controller
         ViewBag.SelectedTeacherId = teacherId;
         ViewBag.MinDate = DateTime.Today.AddDays(0).ToString("yyyy-MM-dd");
         ViewBag.MaxDate = DateTime.Today.AddDays(60).ToString("yyyy-MM-dd");
-        ViewBag.TimeZoneNote = "Local time (EET/EEST). Teachers: 08:00–13:00 & 15:00–22:00 (break 13–15). Busy slots disappear for that teacher.";
+        ViewBag.TimeZoneNote = "Локално време (EET/EEST). Учители: 08:00–13:00 & 15:00–22:00 (почивка 13–15). Заетите часове изчезват за този преподавател.";
 
         AppointmentPlan? selected = planId != null ? plans.FirstOrDefault(p => p.Id == planId) : null;
         ViewBag.SelectedPlan = selected;
@@ -102,8 +102,7 @@ public class BookingController : Controller
         ViewBag.Hours = hours.Select(h => h.ToString("00") + ":00").ToList();
         ViewBag.HourValues = hours;
         ViewBag.AvailableDays = freeDays.Select(d => d.ToString("yyyy-MM-dd")).ToList();
-        ViewBag.WorkHoursNote = "Teacher hours: 08:00–13:00 and 15:00–22:00 (1 hour break 13:00–15:00). A taken slot (e.g. 18:00) stays blocked for that teacher for the full session length.";
-
+        ViewBag.WorkHoursNote = "асове на учителя: 08:00–13:00 and 15:00–22:00 (break 13:00–15:00). Зает времеви интервал (напр. 18:00 ч.) остава блокиран за съответния преподавател за цялата продължителност на сесията.";
         return View();
     }
 
@@ -165,7 +164,7 @@ public class BookingController : Controller
         var json = HttpContext.Session.GetString("PendingBook");
         if (string.IsNullOrEmpty(json))
         {
-            TempData["Error"] = "No pending booking.";
+            TempData["Error"] = "Няма предстояща резервация.";
             return RedirectToAction(nameof(Book));
         }
         ViewBag.Pending = System.Text.Json.JsonSerializer.Deserialize<PendingBookDto>(json);

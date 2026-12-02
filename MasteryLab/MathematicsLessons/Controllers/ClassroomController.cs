@@ -209,7 +209,7 @@ public class ClassroomController : Controller
         if (!unlocked)
         {
             if (me == null) return Challenge();
-            TempData["Error"] = "Free plan includes 3 video lessons. Subscribe Monthly or Annual (PayPal checkout) for full access.";
+            TempData["Error"] = "Безплатният план включва 3 видеоурока. Абонирайте се на месечна или годишна база (плащане чрез PayPal) за пълен достъп.";
             return RedirectToAction("Plans", "Subscription");
         }
 
@@ -293,7 +293,7 @@ public class ClassroomController : Controller
             await video.CopyToAsync(fs);
         lesson.Video = $"/uploads/lessons/{name}";
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Video uploaded.";
+        TempData["Success"] = "Видеото е качено.";
         return RedirectToAction(nameof(Lesson), new { id });
     }
 
@@ -312,7 +312,7 @@ public class ClassroomController : Controller
         }
         lesson.Video = null;
         await _ctx.SaveChangesAsync();
-        TempData["Success"] = "Video removed. You can upload a new one.";
+        TempData["Success"] = "Видеото е премахнат. Можете да качите ново.";
         return RedirectToAction(nameof(Lesson), new { id });
     }
 
@@ -497,12 +497,21 @@ public class ClassroomController : Controller
         }
         if (!progress.VideoWatched)
         {
-            progress.LastPositionSeconds = Math.Max(0, position);
-            progress.WatchedPercent = Math.Clamp(percent, 0, 99);
+            progress.LastPositionSeconds = Math.Max(progress.LastPositionSeconds, Math.Max(0, position));
+            var pct = Math.Clamp(percent, 0, 100);
+            if (pct >= 90)
+            {
+                progress.VideoWatched = true;
+                progress.WatchedPercent = 100;
+            }
+            else
+            {
+                progress.WatchedPercent = Math.Max(progress.WatchedPercent, Math.Min(99, pct));
+            }
             progress.UpdatedAt = DateTime.UtcNow;
             await _ctx.SaveChangesAsync();
         }
-        return Ok();
+        return Ok(new { videoWatched = progress.VideoWatched, percent = progress.WatchedPercent });
     }
 
     /// Weak-spot review: latest wrong answers for this user.
