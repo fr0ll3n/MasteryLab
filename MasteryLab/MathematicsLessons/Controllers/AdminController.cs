@@ -263,4 +263,71 @@ public class AdminController : Controller
     public async Task<IActionResult> Bookings() =>
         View(await _ctx.Appointments.Include(a => a.User).Include(a => a.AppointmentPlan)
             .OrderByDescending(a => a.Date).Take(100).ToListAsync());
+
+    [HttpGet]
+    public async Task<IActionResult> StudentLessons(string id)
+    {
+        var user = await _users.FindByIdAsync(id);
+        if (user == null) return NotFound();
+        var list = await _ctx.Appointments.AsNoTracking()
+            .Include(a => a.AppointmentPlan)
+            .Where(a => a.UserId == id)
+            .OrderByDescending(a => a.Date)
+            .ToListAsync();
+        ViewBag.Student = user;
+        return View(list);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditBooking(int id)
+    {
+        var a = await _ctx.Appointments.Include(x => x.User).Include(x => x.AppointmentPlan)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (a == null) return NotFound();
+        ViewBag.Plans = await _ctx.AppointmentPlans.OrderBy(p => p.DurationMinutes).ToListAsync();
+        ViewBag.Teachers = await _users.GetUsersInRoleAsync("Teacher");
+        return View(a);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditBooking(int id, DateTime date, string teacherId, int appointmentPlanId, string status, string? notes, string? meetingLink)
+    {
+        var a = await _ctx.Appointments.FindAsync(id);
+        if (a == null) return NotFound();
+        var plan = await _ctx.AppointmentPlans.FindAsync(appointmentPlanId);
+        a.Date = date;
+        a.TeacherId = string.IsNullOrWhiteSpace(teacherId) ? a.TeacherId : teacherId;
+        a.AppointmentPlanId = appointmentPlanId;
+        if (plan != null) a.DurationMinutes = plan.DurationMinutes;
+        a.Status = string.IsNullOrWhiteSpace(status) ? a.Status : status.Trim();
+        a.Notes = notes;
+        a.MeetingLink = meetingLink;
+        await _ctx.SaveChangesAsync();
+        TempData["Success"] = "Private lesson updated.";
+        return RedirectToAction(nameof(StudentLessons), new { id = a.UserId });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteBooking(int id)
+    {
+        var a = await _ctx.Appointments.FindAsync(id);
+        if (a == null) return NotFound();
+        var uid = a.UserId;
+        _ctx.Appointments.Remove(a);
+        await _ctx.SaveChangesAsync();
+        TempData["Success"] = "Private lesson removed.";
+        return RedirectToAction(nameof(StudentLessons), new { id = uid });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelBooking(int id)
+    {
+        var a = await _ctx.Appointments.FindAsync(id);
+        if (a == null) return NotFound();
+        a.Status = "Cancelled";
+        await _ctx.SaveChangesAsync();
+        TempData["Success"] = "Private lesson cancelled.";
+        return RedirectToAction(nameof(StudentLessons), new { id = a.UserId });
+    }
+
 }

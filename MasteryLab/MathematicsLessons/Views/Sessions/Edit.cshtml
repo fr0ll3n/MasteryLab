@@ -1,44 +1,51 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Schedule
-@{ ViewData["Title"] = "Редакция на сесия"; }
-<a class="course-back" asp-action="Index">← Публични сесии</a>
-<h1 class="page-title">Редактирай сесия</h1>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{ ViewData["Title"] = "@T("Edit session", "Редакция на сесия")"; }
+<a class="course-back" asp-action="Index">← @T("Public sessions", "Публични сесии")</a>
+<h1 class="page-title">@T("Edit session", "Редактирай сесия")</h1>
 
 <form method="post" class="card" style="max-width:560px">
   <div class="card-body p-4">
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="Id" />
     <div class="mb-3">
-      <label class="form-label" asp-for="Title">Заглавие</label>
+      <label class="form-label" asp-for="Title">@T("Title", "Заглавие")</label>
       <input asp-for="Title" class="form-control" required />
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="Description">Описание</label>
+      <label class="form-label" asp-for="Description">@T("Description", "Описание")</label>
       <textarea asp-for="Description" class="form-control" rows="2"></textarea>
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="TopicFocus">Тема / фокус</label>
+      <label class="form-label" asp-for="TopicFocus">@T("Topic", "Тема") / фокус</label>
       <input asp-for="TopicFocus" class="form-control" />
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="SelectedDateTime">Дата и час</label>
+      <label class="form-label" asp-for="SelectedDateTime">@T("Date", "Дата") и час</label>
       <input asp-for="SelectedDateTime" class="form-control" type="datetime-local" />
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="DurationMinutes">Продължителност</label>
+      <label class="form-label" asp-for="DurationMinutes">@T("Duration", "Продължителност")</label>
       <select asp-for="DurationMinutes" class="form-select">
-        <option value="60">1 час</option>
-        <option value="120">2 часа</option>
+        <option value="60">@T("1 hour", "1 час")</option>
+        <option value="120">@T("2 hours", "2 часа")</option>
       </select>
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="DiscordInviteUrl">Линк към Discord</label>
+      <label class="form-label" asp-for="DiscordInviteUrl">@T("Discord link", "Линк към Discord")</label>
       <input asp-for="DiscordInviteUrl" class="form-control" />
     </div>
     <div class="mb-3">
-      <label class="form-label" asp-for="DiscordChannel">Канал</label>
+      <label class="form-label" asp-for="DiscordChannel">@T("Channel", "Канал")</label>
       <input asp-for="DiscordChannel" class="form-control" />
     </div>
-    <button type="submit" class="btn btn-primary">Запази промените</button>
-    <a class="btn btn-outline-secondary ms-1" asp-action="Index">Отказ</a>
+    <button type="submit" class="btn btn-primary">@T("Save changes", "Запази промените")</button>
+    <a class="btn btn-outline-secondary ms-1" asp-action="Index">@T("Cancel", "Отказ")</a>
   </div>
 </form>

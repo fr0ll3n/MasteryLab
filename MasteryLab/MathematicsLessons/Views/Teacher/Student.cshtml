@@ -1,4 +1,11 @@
 @model MathematicsLessons.Models.TeacherStudentProgressPage
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = Model.Student.DisplayName; var s = Model.Student; }
 <a class="course-back" asp-action="Students">← Students</a>
 <form asp-action="AssignStudent" method="post" class="mb-2 d-inline">

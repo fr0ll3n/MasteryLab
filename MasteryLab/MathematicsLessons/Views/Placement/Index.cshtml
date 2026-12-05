@@ -1,19 +1,26 @@
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @using MathematicsLessons.Core.Services
 @model List<PlacementQuestionBank.Item>
 @{
-    ViewData["Title"] = "Тест за ниво";
+    ViewData["Title"] = "@T("Level test", "Тест за ниво")";
     var ordered = (Model ?? new List<PlacementQuestionBank.Item>())
         .OrderBy(q => q.GradeBand)
         .ThenBy(q => q.Index)
         .ToList();
 }
 <div class="placement-page">
-<h1 class="page-title">Тест за ниво</h1>
+<h1 class="page-title">@T("Level test", "Тест за ниво")</h1>
 <p class="page-lead">
-    <strong>150 въпроса</strong>: по <strong>10 от всеки етап</strong>
-    (1.–12. клас, после висша математика част 1, 2 и 3).
-    Включва аритметика, геометрия, тригонометрия, стереометрия и задачи за път/скорост/време.
-    При всяко отваряне — <em>нов набор</em> от банката.
+    <strong>@T("150 questions", "150 въпроса")</strong>: по <strong>@T("10 from each stage", "10 от всеки етап")</strong>
+    @T("(grades 1–12, then college math parts 1, 2 and 3).", "(1.–12. клас, после висша математика част 1, 2 и 3).")
+    @T("Includes arithmetic, geometry, trigonometry, solid geometry and distance/speed/time problems.", "Включва аритметика, геометрия, тригонометрия, стереометрия и задачи за път/скорост/време.")
+    При всяко отваряне — <em>@T("new set", "нов набор")</em> @T("from the bank.", "от банката.")
 </p>
 
 <form method="post" id="placementForm">
@@ -52,6 +59,6 @@
             </div>
         </div>
     }
-    <button type="submit" class="btn btn-primary btn-lg mb-4">Изпрати теста</button>
+    <button type="submit" class="btn btn-primary btn-lg mb-4">@T("Submit test", "Изпрати теста")</button>
 </form>
 </div>

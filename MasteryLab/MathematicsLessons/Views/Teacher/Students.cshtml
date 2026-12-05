@@ -1,26 +1,33 @@
 @model List<MathematicsLessons.Models.TeacherStudentRow>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = "Students"; var q = ViewBag.Search as string; }
-<a class="course-back" asp-action="Dashboard">← Табло за управление</a>
+<a class="course-back" asp-action="Dashboard">@T("← Dashboard", "← Табло за управление")</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <h1 class="page-title mb-0">Напредък на ученика</h1>
+  <h1 class="page-title mb-0">@T("Progress", "Напредък") на ученика</h1>
   <form method="get" class="d-flex gap-2">
     <input class="form-control form-control-sm" name="q" value="@q" placeholder="Name or email" style="min-width:200px" />
-    <button class="btn btn-sm btn-primary" type="submit">Търсене</button>
+    <button class="btn btn-sm btn-primary" type="submit">@T("Search", "Търсене")</button>
   </form>
 </div>
 @if (!Model.Any())
-{ <p class="text-muted">Не са намерени ученици.</p> }
+{ <p class="text-muted">@T("No", "Не") са намерени ученици.</p> }
 else
 {
   <div class="table-responsive card">
     <table class="table table-hover mb-0 align-middle">
       <thead>
         <tr class="small text-muted">
-          <th>Ученик</th>
-          <th>План</th>
-          <th>Завършени</th>
-          <th>Точки</th>
-          <th>Поредица</th>
+          <th>@T("Student", "Ученик")</th>
+          <th>@T("Plan", "План")</th>
+          <th>@T("Completed", "Завършени")</th>
+          <th>@T("Points", "Точки")</th>
+          <th>@T("Streak", "Поредица")</th>
           <th></th>
         </tr>
       </thead>
@@ -36,7 +43,7 @@ else
           <td>@s.CompletedLessons / @s.TotalLessons</td>
           <td>@s.Points</td>
           <td>@s.StreakDays</td>
-          <td><a class="btn btn-sm btn-outline-secondary" asp-action="Student" asp-route-id="@s.UserId">Детайли</a></td>
+          <td><a class="btn btn-sm btn-outline-secondary" asp-action="Student" asp-route-id="@s.UserId">@T("Details", "Детайли")</a></td>
         </tr>
       }
       </tbody>

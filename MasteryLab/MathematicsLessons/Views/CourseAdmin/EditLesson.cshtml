@@ -1,4 +1,11 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Lesson
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = "Edit lesson"; }
 <h1>Edit lesson</h1>
 <form asp-action="EditLesson" method="post" enctype="multipart/form-data">
@@ -6,12 +13,12 @@
 <input type="hidden" asp-for="Id" />
 <input type="hidden" asp-for="TopicId" />
 <input type="hidden" asp-for="LevelId" />
-<p>Заглавие <input asp-for="Title" class="form-control" /></p>
-<p>Съдържание <textarea asp-for="Content" class="form-control" rows="4"></textarea></p>
-<p>Ред на сортиране <input asp-for="SortOrder" class="form-control" /></p>
-<p>Продължителност <input asp-for="DurationMinutes" class="form-control" /></p>
-<p>Точки <input asp-for="PointsReward" class="form-control" /></p>
-<p>Видео файл <input type="file" name="videoFile" accept="video/*" class="form-control" /></p>
+<p>@T("Title", "Заглавие") <input asp-for="Title" class="form-control" /></p>
+<p>@T("Content", "Съдържание") <textarea asp-for="Content" class="form-control" rows="4"></textarea></p>
+<p>@T("Order", "Ред") на сортиране <input asp-for="SortOrder" class="form-control" /></p>
+<p>@T("Duration", "Продължителност") <input asp-for="DurationMinutes" class="form-control" /></p>
+<p>@T("Points", "Точки") <input asp-for="PointsReward" class="form-control" /></p>
+<p>@T("Video file", "@T("Type", "Вид")ео файл") <input type="file" name="videoFile" accept="video/*" class="form-control" /></p>
 @if (!string.IsNullOrEmpty(Model.Video)) { <p>Current: @Model.Video</p> }
-<button type="submit" class="btn btn-primary">Запазване на промените</button>
+<button type="submit" class="btn btn-primary">@T("Save changes", "Запазване на промените")</button>
 </form>

@@ -1,12 +1,19 @@
 @model MathematicsLessons.Models.DiscordCalendarVm
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
     ViewData["Title"] = "Discord";
     var week = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
 }
-<h1 class="page-title">публични сесии в Discord</h1>
+<h1 class="page-title">@T("public sessions on Discord", "публични сесии в Discord")</h1>
 <p class="page-lead">
-    На живо въпроси и отговори в <strong>Петъците и Съботите 2 18:00</strong> (2 часа). Почивен ден (празник).
-    Влезнете в сървара, след което се присъединете в гласовия канал, когато сесията започне.
+    @T("Live Q&A on", "На живо въпроси и отговори в") <strong>@T("Fridays and Saturdays at 18:00", "Петъците и Съботите 2 18:00")</strong> @T("(2 hours). Holiday (day off).", "(2 часа). Почивен ден (празник).")
+    @T("Join the server, then enter the voice channel when the session starts.", "Влезнете в сървара, след което се присъединете в гласовия канал, когато сесията започне.")
 </p>
 
 <div class="row g-3 mb-4">
@@ -16,19 +23,19 @@
                 @if (Model.IsLive)
                 {
                     <div class="badge-soft green mb-2">Live now</div>
-                    <h2 class="h5 mb-1">Сесията протича</h2>
+                    <h2 class="h5 mb-1">@T("Session in progress", "Сесията протича")</h2>
                     <p class="text-muted small mb-2">
                         @Model.NextSessionStart.ToString("dddd, dd MMM · HH:mm") – @Model.NextSessionEnd.ToString("HH:mm")
                     </p>
                     <p class="mb-1">Time left: <strong id="liveCountdown" data-seconds="@Model.SecondsLeftInSession">--:--:--</strong></p>
-                    <p class="small text-muted mb-3">Влез в гласовия канал от отдолу. Сесията приклучва след 2 часа.</p>
+                    <p class="small text-muted mb-3">@T("Sign in", "Влез") в гласовия канал от отдолу. Сесията приклучва след 2 часа.</p>
                 }
                 else
                 {
-                    <div class="badge-soft mb-2">Следваща сесия</div>
+                    <div class="badge-soft mb-2">@T("Next session", "Следваща сесия")</div>
                     <h2 class="h5 mb-1">@Model.NextSessionStart.ToString("dddd, dd MMMM yyyy")</h2>
                     <p class="text-muted small mb-2">Starts at @Model.NextSessionStart.ToString("HH:mm") · ends @Model.NextSessionEnd.ToString("HH:mm") (2 часа)</p>
-                    <p class="mb-0">Започва след: <strong id="nextCountdown" data-seconds="@Model.SecondsToNext">--:--:--</strong></p>
+                    <p class="mb-0">@T("Starts in:", "Започва след:") <strong id="nextCountdown" data-seconds="@Model.SecondsToNext">--:--:--</strong></p>
                 }
             </div>
         </div>
@@ -36,9 +43,9 @@
     <div class="col-md-5">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h6">Къде да влезнеме?</h2>
+                <h2 class="h6">@T("Where do we join?", "Къде да влезнеме?")</h2>
                 <ol class="small text-muted mb-3 ps-3">
-                    <li class="mb-1">Отворете Discord сървъра (покана отдолу).</li>
+                    <li class="mb-1">@T("Open the Discord server (invite below).", "Отворете Discord сървъра (покана отдолу).")</li>
                     <li class="mb-1">Read <strong>@Model.TextChannel</strong> for the topic of the day.</li>
                     <li class="mb-1">When live, join voice: <strong>@Model.VoiceChannel</strong>.</li>
                 </ol>
@@ -128,7 +135,7 @@
                             <form asp-action="Leave" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@s.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">Откажи RSVP</button>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">@T("Cancel RSVP", "Откажи RSVP")</button>
                             </form>
                         }
                         else
@@ -146,11 +153,11 @@
                     }
                     @if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
                     {
-                        <a class="btn btn-sm btn-outline-secondary ms-1" asp-action="Edit" asp-route-id="@s.Id">Редактирай</a>
+                        <a class="btn btn-sm btn-outline-secondary ms-1" asp-action="Edit" asp-route-id="@s.Id">@T("Edit", "Редактирай")</a>
                         <form asp-action="Delete" method="post" class="d-inline" data-confirm="Изтриване на сесията?">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@s.Id" />
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Премахни</button>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@T("Remove", "Премахни")</button>
                         </form>
                     }
                 </div></div>

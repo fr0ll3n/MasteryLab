@@ -1,5 +1,13 @@
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @using MathematicsLessons.Infrastructure.Data
 @using MathematicsLessons.Infrastructure.Data.Entities
+@using MathematicsLessons.Core.Services
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.EntityFrameworkCore
 @inject SignInManager<User> SignInManager
@@ -7,11 +15,21 @@
 @inject ApplicationDbContext Db
 @{
     var isSub = false;
+    var lang = SiteLanguage.Default;
+    if (Context.Request.Cookies.TryGetValue(SiteLanguage.CookieName, out var cookieLang))
+        lang = SiteLanguage.Normalize(cookieLang);
     if (SignInManager.IsSignedIn(User))
     {
         var uid = UserManager.GetUserId(User);
-        isSub = Db.Users.AsNoTracking().Any(u => u.Id == uid && u.SubId != null);
+        var urow = Db.Users.AsNoTracking().FirstOrDefault(u => u.Id == uid);
+        if (urow != null)
+        {
+            isSub = urow.SubId != null;
+            if (!string.IsNullOrEmpty(urow.PreferredLanguage))
+                lang = SiteLanguage.Normalize(urow.PreferredLanguage);
+        }
     }
+    string T(string en, string bg) => SiteLanguage.T(lang, en, bg);
 }
 @{
   var routeController = (ViewContext.RouteData.Values["controller"]?.ToString() ?? "page").ToLowerInvariant();
@@ -26,7 +44,7 @@
   }
 }
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="@lang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,12 +60,12 @@
     <div class="admin-bar">
         <div class="container">
             <span class="admin-bar-label">Admin</span>
-            <a asp-controller="Admin" asp-action="Index">Панел</a>
-            <a asp-controller="Admin" asp-action="Users">Потребители</a>
-            <a asp-controller="Admin" asp-action="Plans">Цени</a>
-            <a asp-controller="Admin" asp-action="SessionPlans">Сесии (цена)</a>
-            <a asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
-            <a asp-controller="Admin" asp-action="Bookings">Резервации</a>
+            <a asp-controller="Admin" asp-action="Index">@T("Dashboard", "Панел")</a>
+            <a asp-controller="Admin" asp-action="Users">@T("Users", "Потребители")</a>
+            <a asp-controller="Admin" asp-action="Plans">@T("Prices", "Цени")</a>
+            <a asp-controller="Admin" asp-action="SessionPlans">@T("Session prices", "@T("Sessions", "Сесии") (цена)")</a>
+            <a asp-controller="CourseAdmin" asp-action="Index">@T("Courses", "Курсове")</a>
+            <a asp-controller="Admin" asp-action="Bookings">@T("Private lessons", "Резервации")</a>
         </div>
     </div>
 }
@@ -65,38 +83,55 @@
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Начало</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Classroom" asp-action="Index">Курсове</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Placement" asp-action="Index">Тест за ниво</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">@T("Home", "Начало")</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Classroom" asp-action="Index">@T("Courses", "Курсове")</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Placement" asp-action="Index">@T("Level test", "Тест за ниво")</a></li>
                         @if (isSub)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Частен урок</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">@T("Private lesson", "Частен урок")</a></li>
                         }
                         @if (isSub || User.IsInRole("Teacher") || User.IsInRole("Admin"))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Sessions" asp-action="Index">Публични сесии</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Sessions" asp-action="Index">@T("Public sessions", "Публични сесии")</a></li>
                         }
-                        <li class="nav-item"><a class="nav-link" asp-controller="Subscription" asp-action="Plans">Планове</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Subscription" asp-action="Plans">@T("Plans", "Планове")</a></li>
                         <li class="nav-item">
                           <a class="nav-link" asp-controller="Notifications" asp-action="Index">
-                            Известия@(unreadNotif > 0 ? $" ({unreadNotif})" : "")
+                            @T("Notifications", "Известия")@(unreadNotif > 0 ? $" ({unreadNotif})" : "")
                           </a>
                         </li>
                         @if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Teacher" asp-action="Dashboard">Учител</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Teacher" asp-action="Dashboard">@T("Teacher", "Учител")</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="CourseAdmin" asp-action="Index">@T("Content", "Съдържание")</a></li>
                         }
                     </ul>
                 }
                 else
                 {
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Начало</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">@T("Home", "Начало")</a></li>
                     </ul>
                 }
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button" id="themeToggle" aria-label="Смени тема">Тъмна</button>
+                    <form asp-controller="Language" asp-action="Set" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                        <select name="lang" class="form-select form-select-sm" style="width:auto;min-width:7rem"
+                                onchange="this.form.submit()" aria-label="Language">
+                            @if (lang == "en")
+                            {
+                                <option value="en" selected>English</option>
+                                <option value="bg">Български</option>
+                            }
+                            else
+                            {
+                                <option value="en">English</option>
+                                <option value="bg" selected>Български</option>
+                            }
+                        </select>
+                    </form>
+                    <button type="button" id="themeToggle" aria-label="@T("Theme", "Тема")">@T("Dark", "Тъмна")</button>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -121,22 +156,22 @@
       <div class="row g-3">
         <div class="col-md-5">
           <div class="fw-bold mb-1" style="font-family:Georgia,serif">Mastery<span style="color:var(--green,#2f6f4e)">Lab</span></div>
-          <p class="mb-0 small">Сайт за математика: видеа, упражнения и частни уроци. Направлен като учебен проект.</p>
+          <p class="mb-0 small">@T("Math site: videos, exercises and private lessons. Built as a school project.", "Сайт за математика: видеа, упражнения и частни уроци. Направлен като учебен проект.")</p>
         </div>
         <div class="col-6 col-md-2">
-          <div class="small fw-bold mb-1">Навигация</div>
-          <a class="d-block small mb-1" asp-controller="Classroom" asp-action="Index">Курсове</a>
+          <div class="small fw-bold mb-1">@T("Navigate", "Навигация")</div>
+          <a class="d-block small mb-1" asp-controller="Classroom" asp-action="Index">@T("Courses", "Курсове")</a>
           <a class="d-block small mb-1" asp-controller="Subscription" asp-action="Plans">Цени</a>
-          <a class="d-block small mb-1" asp-controller="Placement" asp-action="Index">Тест за ниво</a>
+          <a class="d-block small mb-1" asp-controller="Placement" asp-action="Index">@T("Level test", "Тест за ниво")</a>
         </div>
         <div class="col-6 col-md-2">
-          <div class="small fw-bold mb-1">Инфо</div>
-          <a class="d-block small mb-1" asp-controller="Home" asp-action="About">За сайта</a>
-          <a class="d-block small mb-1" asp-controller="Home" asp-action="Privacy">Поверителност</a>
+          <div class="small fw-bold mb-1">@T("Info", "Инфо")</div>
+          <a class="d-block small mb-1" asp-controller="Home" asp-action="About">@T("About", "За сайта")</a>
+          <a class="d-block small mb-1" asp-controller="Home" asp-action="Privacy">@T("Privacy", "Поверителност")</a>
         </div>
         <div class="col-md-3">
-          <div class="small fw-bold mb-1">Въпрос?</div>
-          <p class="small mb-0">Започни с безплатен акаунт и три урока. После избери месечен или годишен план.</p>
+          <div class="small fw-bold mb-1">@T("Question?", "Въпрос?")</div>
+          <p class="small mb-0">@T("Start with a free account and three lessons. Then pick monthly or yearly.", "Започни с безплатен акаунт и три урока. После избери месечен или годишен план.")</p>
         </div>
       </div>
       <div class="mt-3 pt-2 small" style="border-top:1px solid var(--line,#e4ddd2)">

@@ -1,10 +1,14 @@
+@{
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => en);
+}
 @model MathematicsLessons.Models.LessonPage
 @{
     ViewData["Title"] = Model.Lesson.Title;
     var isStaff = User.IsInRole("Teacher") || User.IsInRole("Admin");
     var showExercises = Model.CanPractice || (Model.VideoWatched && !Model.ExercisesPassed);
 }
-<a class="course-back" asp-action="Level" asp-route-id="@Model.Lesson.LevelId"><i class="bi bi-arrow-left"></i> Назад към курса</a>
+<a class="course-back" asp-action="Level" asp-route-id="@Model.Lesson.LevelId"><i class="bi bi-arrow-left"></i> @T("Back to course", "Назад към курса")</a>
 <h1 class="page-title">@Model.Lesson.Title</h1>
 <p class="page-lead">@Model.Lesson.Topic?.Name</p>
 <div class="row g-4">
@@ -26,7 +30,7 @@
     }
     else
     {
-      <div class="alert alert-secondary">Все още няма видео.</div>
+      <div class="alert alert-secondary">@T("No video yet.", "Все още няма видео.")</div>
     }
 
     <div class="card mb-3"><div class="card-body" style="white-space:pre-line">@Model.Lesson.Content</div></div>
@@ -36,7 +40,7 @@
       @if (TempData["Solutions"] is string sols && !string.IsNullOrWhiteSpace(sols))
       {
         <div class="alert alert-warning">
-          <div class="fw-semibold mb-2">Примерни верни решения (за сгрешените):</div>
+          <div class="fw-semibold mb-2">@T("Sample correct solutions (for wrong answers):", "Примерни верни решения (за сгрешените):")</div>
           <ul class="small mb-0">
           @foreach (var line in sols.Split('\n', StringSplitOptions.RemoveEmptyEntries))
           {
@@ -48,14 +52,14 @@
 
       <div class="card" id="exercisePanel">
         <div class="card-body">
-          <h2 class="h5 mb-1">Упражнения</h2>
-          <p class="small text-muted">Издържи, за да отключиш следващия урок. Не издържиш ли – гледай видеото отново.</p>
+          <h2 class="h5 mb-1">@T("Exercises", "Упражнения")</h2>
+          <p class="small text-muted">@T("Pass to unlock the next lesson. Fail — watch the video again.", "Издържи, за да отключиш следващия урок. Не издържиш ли – гледай видеото отново.")</p>
           <form asp-action="SubmitExercises" method="post">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Lesson.Id" />
             @if (Model.Exercises == null || !Model.Exercises.Any())
             {
-              <p class="text-muted">Няма въпроси — изпрати, за да завършиш.</p>
+              <p class="text-muted">@T("No questions — submit to finish.", "Няма въпроси — изпрати, за да завършиш.")</p>
             }
             else
             {
@@ -74,28 +78,28 @@
                   }
                   @if (showHint)
                   {
-                    <div class="form-text">Подсказка: @ex.Hint</div>
+                    <div class="form-text">@T("Hint:", "Подсказка:") @ex.Hint</div>
                   }
                 </div>
                 i++;
               }
             }
-            <button type="submit" class="btn btn-primary">Провери отговорите</button>
+            <button type="submit" class="btn btn-primary">@T("Check answers", "Провери отговорите")</button>
           </form>
         </div>
       </div>
     }
     else if ((Model.IsUnlocked || isStaff) && !Model.VideoWatched && !isStaff)
     {
-      <p class="small text-muted">Изгледай видеото докрай — упражненията се появяват отдолу.</p>
+      <p class="small text-muted">@T("Watch the video to the end — exercises appear below.", "Изгледай видеото докрай — упражненията се появяват отдолу.")</p>
     }
     else if (Model.ExercisesPassed)
     {
-      <div class="alert alert-success">Урокът е завършен. Следващият е отключен.</div>
-      <a class="btn btn-primary" asp-action="Level" asp-route-id="@Model.Lesson.LevelId">Назад към курса</a>
+      <div class="alert alert-success">@T("Lesson completed. The next one is unlocked.", "@T("Lesson completed", "Урокът е завършен"). Следващият е отключен.")</div>
+      <a class="btn btn-primary" asp-action="Level" asp-route-id="@Model.Lesson.LevelId">@T("Back to course", "Назад към курса")</a>
       @if (Model.NextLesson != null)
       {
-        <a class="btn btn-outline-secondary ms-2" asp-action="Lesson" asp-route-id="@Model.NextLesson.Id">Следващ урок</a>
+        <a class="btn btn-outline-secondary ms-2" asp-action="Lesson" asp-route-id="@Model.NextLesson.Id">@T("Next lesson", "Следващ урок")</a>
       }
     }
   </div>
@@ -104,27 +108,27 @@
     @if (Model.CanUpload)
     {
       <div class="card mb-3"><div class="card-body">
-        <h2 class="h6">Видео (учител / админ)</h2>
+        <h2 class="h6">@T("Video (teacher / admin)", "@T("Type", "Вид")ео (учител / админ)")</h2>
         @if (!string.IsNullOrEmpty(Model.Lesson.Video))
         {
           <form asp-action="RemoveVideo" method="post" class="mb-2" onsubmit="return confirm('Премахване?');">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Lesson.Id" />
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Премахване на видео</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">@T("Remove video", "Премахване на видео")</button>
           </form>
         }
         <form asp-action="Upload" method="post" enctype="multipart/form-data">
           @Html.AntiForgeryToken()
           <input type="hidden" name="id" value="@Model.Lesson.Id" />
           <input type="file" name="video" accept="video/*" class="form-control mb-2" required />
-          <button type="submit" class="btn btn-primary btn-sm w-100">Качване / Замяна</button>
+          <button type="submit" class="btn btn-primary btn-sm w-100">@T("Upload / Replace", "@T("Upload", "Качване") / Замяна")</button>
         </form>
       </div></div>
     }
     <div class="card"><div class="card-body small text-muted">
-      <div>Прогрес: <span id="watchPct">@Model.WatchedPercent</span>%</div>
-      <div>Видео: <span id="watchStatus">@(Model.VideoWatched ? "изгледано" : "не е докрай")</span></div>
-      <div>Упражнения: @(Model.ExercisesPassed ? "издържани" : "чакащи")</div>
+      <div>@T("Progress:", "Прогрес:") <span id="watchPct">@Model.WatchedPercent</span>%</div>
+      <div>@T("Video:", "@T("Type", "Вид")ео:") <span id="watchStatus">@(Model.VideoWatched ? "@T("watched", "изгледано")" : "@T("not finished", "не е докрай")")</span></div>
+      <div>Упражнения: @(Model.ExercisesPassed ? "@T("passed", "издържани")" : "@T("pending", "чакащи")")</div>
     </div></div>
   </div>
 </div>

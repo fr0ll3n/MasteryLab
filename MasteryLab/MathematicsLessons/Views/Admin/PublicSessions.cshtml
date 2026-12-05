@@ -1,8 +1,15 @@
 @model List<MathematicsLessons.Infrastructure.Data.Entities.Schedule>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = "Discord"; }
 <div class="d-flex justify-content-between mb-3">
-  <h1 class="h4 mb-0">Публични Discord сесии</h1>
-  <a asp-action="CreatePublicSession" class="btn btn-sm btn-primary">Нова</a>
+  <h1 class="h4 mb-0">@T("Public Discord sessions", "Публични Discord сесии")</h1>
+  <a asp-action="CreatePublicSession" class="btn btn-sm btn-primary">@T("New", "@T("New", "Нов")а")</a>
 </div>
 @foreach (var s in Model)
 {
@@ -11,8 +18,8 @@
     <div class="small text-muted">@(s.DiscordChannel ?? "#public-sessions")</div>
     <form asp-action="DeletePublicSession" method="post" class="d-inline">@Html.AntiForgeryToken()
       <input type="hidden" name="id" value="@s.Id" />
-      <button type="submit" class="btn btn-sm btn-link text-danger">Изтрий</button>
+      <button type="submit" class="btn btn-sm btn-link text-danger">@T("Delete", "Изтрий")</button>
     </form>
   </div>
 }
-<a asp-action="Index">← Назад</a>
+<a asp-action="Index">@T("← Back", "← Назад")</a>

@@ -1,5 +1,12 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Sub
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
   ViewData["Title"] = "Checkout";
   var isAnnual = Model.PricePerYear > 0 && Model.Type.Contains("Annual", StringComparison.OrdinalIgnoreCase)
                  || (Model.PricePerYear > 0 && Model.PricePerMonth < Model.PricePerYear / 10);

@@ -1,21 +1,28 @@
 @{
-    ViewData["Title"] = "Плащане на сесия";
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
+    ViewData["Title"] = "@T("Session payment", "Плащане на сесия")";
     var pending = ViewBag.Pending as MathematicsLessons.Models.PendingBookDto;
 }
 @if (pending == null)
 {
-    <p>Няма чакаща резервация.</p>
+    <p>@T("No pending booking.", "Няма чакаща резервация.")</p>
 }
 else
 {
     <div class="card p-4 mx-auto" style="max-width:420px">
-        <h1 class="h4">Плащане</h1>
+        <h1 class="h4">@T("Payment", "Плащане")</h1>
         <p>@pending.PlanName · @pending.Date.ToString("g")</p>
         <p class="fs-2 fw-bold text-primary">@pending.Price.ToString("0.00") EUR</p>
-        <p class="small text-muted">Симулирано плащане.</p>
+        <p class="small text-muted">@T("Simulated payment.", "Симулирано плащане.")</p>
         <form asp-action="ConfirmPayment" method="post">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-accent w-100">Плати и запази</button>
+            <button type="submit" class="btn btn-accent w-100">@T("Pay", "Плати") и запази</button>
         </form>
     </div>
 }

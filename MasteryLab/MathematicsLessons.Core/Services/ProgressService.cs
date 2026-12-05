@@ -45,16 +45,9 @@ public class ProgressService : IProgressService
             .Where(l => l.LevelId == levelId)
             .Select(l => l.Id)
             .ToListAsync();
-
-        if (lessonIds.Count == 0)
-            return false;
-
+        if (lessonIds.Count == 0) return false;
         var completedCount = await _ctx.LessonProgress
-            .CountAsync(p =>
-                p.UserId == userId
-                && p.IsCompleted
-                && lessonIds.Contains(p.LessonId));
-
+            .CountAsync(p => p.UserId == userId && p.IsCompleted && lessonIds.Contains(p.LessonId));
         return completedCount >= lessonIds.Count;
     }
 }

@@ -1,11 +1,18 @@
 @model MathematicsLessons.Models.AdminStatsVm
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
     ViewData["Title"] = "Admin";
 }
-<h1 class="page-title">Административен преглед</h1>
-<p class="page-lead">Данни в реално време за MasteryLab — потребители, учебна активност, обхват на съдържанието и резервации.</p>
+<h1 class="page-title">@T("Admin overview", "Административен преглед")</h1>
+<p class="page-lead">@T("Live MasteryLab data — users, learning activity, content coverage and bookings.", "Данни в реално време за MasteryLab — потребители, учебна активност, обхват на съдържанието и резервации.")</p>
 
-<p class="section-label">Птребители и планове</p>
+<p class="section-label">@T("Users and plans", "Птребители и планове")</p>
 <div class="stats-grid mb-4">
     <div class="stat-card">
         <div class="k">Total accounts</div>
@@ -20,12 +27,12 @@
     <div class="stat-card">
         <div class="k">Teachers</div>
         <div class="v">@Model.TotalTeachers</div>
-        <div class="h">Може да качваш и редактираш уроци</div>
+        <div class="h">@T("You can upload and edit lessons", "Може да качваш и редактираш уроци")</div>
     </div>
     <div class="stat-card">
         <div class="k">Revenue (month)</div>
         <div class="v">@Model.RevenueThisMonth.ToString("0")</div>
-        <div class="h">EUR from постъпления този месец</div>
+        <div class="h">@T("EUR from payments this month", "EUR from постъпления този месец")</div>
     </div>
 </div>
 
@@ -34,34 +41,34 @@
     <div class="stat-card">
         <div class="k">Active (7 days)</div>
         <div class="v">@Model.ActiveLearners7d</div>
-        <div class="h">Потребители с напредък в урока</div>
+        <div class="h">@T("Users", "Потребители") с напредък в урока</div>
     </div>
     <div class="stat-card">
         <div class="k">Completions (month)</div>
         <div class="v">@Model.CompletionsThisMonth</div>
-        <div class="h">Уроците завършени този месец</div>
+        <div class="h">@T("Lessons completed this month", "Уроците завършени този месец")</div>
     </div>
     <div class="stat-card">
         <div class="k">Certificates</div>
         <div class="v">@Model.CertificatesIssued</div>
-        <div class="h">Издава се, когато дадено ниво е 100%</div>
+        <div class="h">@T("Issued when a level is 100%", "Издава се, когато дадено ниво е 100%")</div>
     </div>
     <div class="stat-card">
         <div class="k">Bookings (month)</div>
         <div class="v">@Model.BookingsThisMonth</div>
-        <div class="h">Планирани лични сесии</div>
+        <div class="h">@T("Scheduled private sessions", "Планирани лични сесии")</div>
     </div>
 </div>
 
 <p class="section-label">Catalog health</p>
 <div class="stats-grid mb-4">
     <div class="stat-card">
-        <div class="k">Курсове / раздели</div>
+        <div class="k">@T("Courses", "Курсове") / раздели</div>
         <div class="v">@Model.TotalCourses / @Model.TotalTopics</div>
-        <div class="h">Нива и тематични раздели</div>
+        <div class="h">@T("Levels", "Нива") и тематични раздели</div>
     </div>
     <div class="stat-card">
-        <div class="k">Уроци</div>
+        <div class="k">@T("Lessons", "Уроци")</div>
         <div class="v">@Model.TotalLessons</div>
         <div class="h">@Model.LessonsWithVideo с видео</div>
     </div>
@@ -79,7 +86,7 @@
 
 <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-primary" asp-action="Users">Manage users</a>
-    <a class="btn btn-outline-secondary" asp-controller="CourseAdmin" asp-action="Index">Съдържание на курса</a>
-    <a class="btn btn-outline-secondary" asp-action="Bookings">Резервации</a>
-    <a class="btn btn-outline-secondary" asp-action="Plans">Цени на абонамента</a>
+    <a class="btn btn-outline-secondary" asp-controller="CourseAdmin" asp-action="Index">@T("Content", "Съдържание") на курса</a>
+    <a class="btn btn-outline-secondary" asp-action="Bookings">@T("Bookings", "Резервации")</a>
+    <a class="btn btn-outline-secondary" asp-action="Plans">@T("Subscription prices", "@T("Prices", "Цени") на абонамента")</a>
 </div>

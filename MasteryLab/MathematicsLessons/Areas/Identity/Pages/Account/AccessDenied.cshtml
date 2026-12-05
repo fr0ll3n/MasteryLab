@@ -1,12 +1,13 @@
 @page
 @{
-    ViewData["Title"] = "Access denied";
+    var __lang = Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = (en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg);
+    ViewData["Title"] = T("Access denied", "Достъпът е отказан");
     Layout = "/Views/Shared/_Layout.cshtml";
 }
-<div class="text-center mx-auto py-5" style="max-width:560px">
-    <div class="display-4 fw-bold mb-2" style="color:var(--br-primary)"><i class="bi bi-shield-lock"></i></div>
-    <span class="section-label">Restricted area</span>
-    <h1 class="page-title">You don't have access to this page</h1>
-    <p class="page-lead mx-auto">Your account does not have the permissions needed to view this section.</p>
-    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return to home</a>
+<div class="auth-wrap text-center">
+    <h1 class="page-title h3">@T("Access denied", "Достъпът е отказан")</h1>
+    <p class="page-lead mx-auto">@T("You do not have permission to view this page.", "Нямате права за тази страница.")</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">@T("Home", "Начало")</a>
 </div>

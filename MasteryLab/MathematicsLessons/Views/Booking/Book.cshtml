@@ -1,4 +1,11 @@
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
     ViewData["Title"] = "Book private lesson";
     var plans = ViewBag.Plans as List<MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan> ?? new();
     var teachers = ViewBag.Teachers as List<MathematicsLessons.Models.TeacherOption> ?? new();
@@ -11,15 +18,15 @@
     var minDate = ViewBag.MinDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
     var maxDate = ViewBag.MaxDate as string ?? DateTime.Today.AddDays(60).ToString("yyyy-MM-dd");
 }
-<a class="course-back" asp-action="Index">← Моите сесии</a>
-<h1 class="page-title">Запази частен урок</h1>
+<a class="course-back" asp-action="Index">@T("← My sessions", "← Моите сесии")</a>
+<h1 class="page-title">@T("Save", "Запази") частен урок</h1>
 <p class="page-lead">@ViewBag.TimeZoneNote</p>
 @if (ViewBag.WorkHoursNote != null)
 {
     <p class="small text-muted mb-3">@ViewBag.WorkHoursNote</p>
 }
 
-<p class="section-label">1 · Продължителност и цена</p>
+<p class="section-label">@T("1 · Duration and price", "1 · Продължителност и цена")</p>
 <div class="row g-3 mb-4">
 @foreach (var p in plans)
 {
@@ -42,10 +49,10 @@
     <form method="get" asp-action="Book" class="card mb-4" id="bookFilters">
         <div class="card-body p-4">
             <input type="hidden" name="planId" value="@selectedPlan.Id" />
-            <p class="section-label">2 · Учител</p>
+            <p class="section-label">2 · @T("Teacher", "Учител")</p>
             <div class="mb-3">
                 <select name="teacherId" class="form-select" required onchange="this.form.submit()">
-                    <option value="">Избери учител…</option>
+                    <option value="">@T("Choose", "Избери") учител…</option>
                     @foreach (var t in teachers)
                     {
                         if (t.Id == selectedTeacherId)
@@ -58,10 +65,10 @@
 
             @if (!string.IsNullOrEmpty(selectedTeacherId))
             {
-                <p class="section-label">3 · Дни, в които този учител все още има свободни часове</p>
+                <p class="section-label">@T("3 · Days when this teacher still has free slots", "3 · Дни, в които този учител все още има свободни часове")</p>
                 @if (availableDays.Count == 0)
                 {
-                    <p class="text-muted small">За този период няма свободни дни през следващите 45 дни. Опитайте с друг преподавател или изберете по-кратка сесия.</p>
+                    <p class="text-muted small">@T("No free days in the next 45 days for this period. Try another teacher or a shorter session.", "За този период няма свободни дни през следващите 45 дни. Опитайте с друг преподавател или изберете по-кратка сесия.")</p>
                 }
                 else
                 {
@@ -80,7 +87,7 @@
                     </div>
                     @if (availableDays.Count > 21)
                     {
-                        <p class="small text-muted">Показват се първите 21 свободни дни. Или изберете произволна дата по-долу.</p>
+                        <p class="small text-muted">@T("Showing the first 21 free days. Or pick any date below.", "Показват се първите 21 свободни дни. Или изберете произволна дата по-долу.")</p>
                     }
                     <p class="section-label">Or pick a date</p>
                     <input type="date" name="date" class="form-control" min="@minDate" max="@maxDate"
@@ -104,8 +111,8 @@
             @if (hours.Count == 0)
             {
                 <p class="text-muted mb-0">
-                    Няма свободни часове за този ден.
-                    Изберете друг ден от списъка по-горе.
+                    @T("No free slots for this day.", "Няма свободни часове за този ден.")
+                    @T("Pick another day from the list above.", "Изберете друг ден от списъка по-горе.")
                 </p>
             }
             else
@@ -125,12 +132,12 @@
                         }
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Бележка (по желание)</label>
+                        <label class="form-label">@T("Note (optional)", "Бележка (по желание)")</label>
                         <textarea name="notes" class="form-control" rows="2" placeholder="Topic…"></textarea>
                     </div>
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="text-muted small">@selectedPlan.Name · <strong>@selectedPlan.Price.ToString("0.00") EUR</strong></div>
-                        <button type="submit" class="btn btn-primary">Към плащане</button>
+                        <button type="submit" class="btn btn-primary">@T("To payment", "Към плащане")</button>
                     </div>
                 </form>
             }

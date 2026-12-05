@@ -1,5 +1,12 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Schedule
-@{ ViewData["Title"] = "Нова Discord сесия"; }
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{ ViewData["Title"] = "@T("New Discord session", "@T("New", "Нов")а Discord сесия")"; }
 <form method="post" class="card p-4" style="max-width:520px">
   @Html.AntiForgeryToken()
   <div class="mb-2"><label class="form-label">Title</label><input asp-for="Title" class="form-control" required /></div>
@@ -9,5 +16,5 @@
   <div class="mb-2"><label class="form-label">Discord invite URL</label><input asp-for="DiscordInviteUrl" class="form-control" /></div>
   <div class="mb-2"><label class="form-label">Channel</label><input asp-for="DiscordChannel" class="form-control" /></div>
   <div class="mb-3"><label class="form-label">Topic focus</label><input asp-for="TopicFocus" class="form-control" /></div>
-  <button type="submit" class="btn btn-primary">Запази</button>
+  <button type="submit" class="btn btn-primary">@T("Save", "Запази")</button>
 </form>

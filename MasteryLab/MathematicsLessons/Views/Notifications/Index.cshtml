@@ -1,5 +1,12 @@
 @model List<MathematicsLessons.Infrastructure.Data.Entities.Notification>
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
     ViewData["Title"] = "Notifications";
     var unread = Model.Count(n => !n.IsRead);
 }
@@ -12,14 +19,14 @@
   {
     <form asp-action="MarkAllRead" method="post">
       @Html.AntiForgeryToken()
-      <button type="submit" class="btn btn-sm btn-outline-secondary">Отбележи всички като прочетени</button>
+      <button type="submit" class="btn btn-sm btn-outline-secondary">@T("Mark all as read", "Отбележи всички като прочетени")</button>
     </form>
   }
 </div>
 
 @if (!Model.Any())
 {
-  <div class="card"><div class="card-body text-muted">Все още няма известия. Завършете уроци или се абонирайте, за да виждате актуализации тук.</div></div>
+  <div class="card"><div class="card-body text-muted">@T("No notifications yet. Finish lessons or subscribe to see updates here.", "Все още няма известия. Завършете уроци или се абонирайте, за да виждате актуализации тук.")</div></div>
 }
 else
 {
@@ -30,14 +37,14 @@ else
         <div class="d-flex flex-wrap justify-content-between gap-2">
           <div>
             <div class="fw-semibold">
-              @if (!n.IsRead) { <span class="badge-soft me-1">Нов</span> }
+              @if (!n.IsRead) { <span class="badge-soft me-1">@T("New", "Нов")</span> }
               @n.Title
             </div>
             <div class="small text-muted mb-1">@n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
             <p class="mb-2 small">@n.Body</p>
             @if (!string.IsNullOrEmpty(n.Link))
             {
-              <a class="btn btn-sm btn-primary" href="@n.Link">Отвори</a>
+              <a class="btn btn-sm btn-primary" href="@n.Link">@T("Open", "Отвори")</a>
             }
           </div>
           @if (!n.IsRead)
@@ -45,7 +52,7 @@ else
             <form asp-action="MarkRead" method="post">
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@n.Id" />
-              <button type="submit" class="btn btn-sm btn-outline-secondary">Маркарай четене</button>
+              <button type="submit" class="btn btn-sm btn-outline-secondary">@T("Mark as read", "Маркарай четене")</button>
             </form>
           }
         </div>

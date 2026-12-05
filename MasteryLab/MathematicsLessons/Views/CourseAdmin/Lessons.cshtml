@@ -1,18 +1,25 @@
 @model List<MathematicsLessons.Infrastructure.Data.Entities.Lesson>
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
   ViewData["Title"] = "Lessons";
   var sec = ViewBag.Section as MathematicsLessons.Infrastructure.Data.Entities.Topic;
 }
 <h1>Lessons — @sec?.Name</h1>
-<p><a asp-action="CreateLesson" asp-route-sectionId="@sec?.Id">Добави урок</a> | <a asp-action="Sections" asp-route-courseId="@sec?.LevelId">Назад</a></p>
+<p><a asp-action="CreateLesson" asp-route-sectionId="@sec?.Id">@T("Add", "Добави") урок</a> | <a asp-action="Sections" asp-route-courseId="@sec?.LevelId">@T("Back", "Назад")</a></p>
 <table class="table">
 @foreach (var l in Model) {
 <tr>
 <td>@l.SortOrder</td><td>@l.Title</td><td>@l.Exercises.Count упражнения</td>
 <td>
-<a asp-action="EditLesson" asp-route-id="@l.Id">Редактирай</a> |
-<a asp-action="Exercises" asp-route-lessonId="@l.Id">Упражнения</a>
-<form asp-action="DeleteLesson" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@l.Id" /><button type="submit">Изтрий</button></form>
+<a asp-action="EditLesson" asp-route-id="@l.Id">@T("Edit", "Редактирай")</a> |
+<a asp-action="Exercises" asp-route-lessonId="@l.Id">@T("Exercises", "Упражнения")</a>
+<form asp-action="DeleteLesson" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@l.Id" /><button type="submit">@T("Delete", "Изтрий")</button></form>
 </td>
 </tr>
 }

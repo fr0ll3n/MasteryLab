@@ -1,0 +1,54 @@
+@model List<MathematicsLessons.Infrastructure.Data.Entities.Appointment>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
+    ViewData["Title"] = "Student private lessons";
+    var student = ViewBag.Student as MathematicsLessons.Infrastructure.Data.Entities.User;
+}
+<h1 class="page-title h5">Private lessons — @(student?.Email ?? "Student")</h1>
+<p class="page-lead">Change date, teacher, plan/status or remove a session for this student.</p>
+@if (Model == null || !Model.Any())
+{
+  <p class="text-muted">No private lessons for this student.</p>
+}
+else
+{
+<table class="table table-sm bg-white shadow-sm">
+  <thead>
+    <tr><th>Date</th><th>Duration</th><th>Plan</th><th>Status</th><th>Meeting</th><th></th></tr>
+  </thead>
+  <tbody>
+  @foreach (var a in Model)
+  {
+    <tr>
+      <td>@a.Date.ToString("g")</td>
+      <td>@a.DurationMinutes min</td>
+      <td>@a.AppointmentPlan?.Name</td>
+      <td>@a.Status</td>
+      <td class="small">@(a.MeetingLink ?? "—")</td>
+      <td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" asp-action="EditBooking" asp-route-id="@a.Id">Edit</a>
+        <form asp-action="CancelBooking" method="post" class="d-inline">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="id" value="@a.Id" />
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel</button>
+        </form>
+        <form asp-action="DeleteBooking" method="post" class="d-inline" onsubmit="return confirm('Delete permanently?');">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="id" value="@a.Id" />
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+}
+<a asp-action="Bookings">← All bookings</a>
+<span class="mx-2">·</span>
+<a asp-action="Users">Users</a>

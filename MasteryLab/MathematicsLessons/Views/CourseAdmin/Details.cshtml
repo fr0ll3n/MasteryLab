@@ -1,12 +1,19 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Level
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = Model.Name; }
 <h1>@Model.Name <small>(@Model.GradeRange)</small></h1>
 <p>@Model.Description</p>
 <p>
-<a asp-action="Edit" asp-route-id="@Model.Id">Редактирай курс</a>
-<a asp-action="Sections" asp-route-courseId="@Model.Id">Управление на раздели</a> |
-<a asp-action="CreateSection" asp-route-courseId="@Model.Id">Добави раздел</a> |
-<a asp-action="Index">Назад</a>
+<a asp-action="Edit" asp-route-id="@Model.Id">@T("Edit course", "Редактирай курс")</a>
+<a asp-action="Sections" asp-route-courseId="@Model.Id">@T("Manage sections", "Управление на раздели")</a> |
+<a asp-action="CreateSection" asp-route-courseId="@Model.Id">@T("Add section", "Добави раздел")</a> |
+<a asp-action="Index">@T("Back", "Назад")</a>
 </p>
 @foreach (var s in Model.Topics.OrderBy(t => t.SortOrder)) {
   <h3>@s.Name</h3>
@@ -18,5 +25,5 @@
     </li>
   }
   </ul>
-  <p><a asp-action="CreateLesson" asp-route-sectionId="@s.Id">Добави урок</a> | <a asp-action="Lessons" asp-route-sectionId="@s.Id">Всички уроци</a></p>
+  <p><a asp-action="CreateLesson" asp-route-sectionId="@s.Id">@T("Add", "Добави") урок</a> | <a asp-action="Lessons" asp-route-sectionId="@s.Id">@T("All", "Всички") уроци</a></p>
 }

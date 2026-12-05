@@ -42,6 +42,9 @@ public class User : IdentityUser
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    [MaxLength(5)]
+    public string PreferredLanguage { get; set; } = "en";
+
     public ICollection<SessionAttendance> SessionAttendances { get; set; } = new List<SessionAttendance>();
 
     [NotMapped]

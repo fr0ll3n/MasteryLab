@@ -1,11 +1,18 @@
 @model MathematicsLessons.Models.ProfilePage
 @{
-    ViewData["Title"] = "Профил";
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
+    ViewData["Title"] = "@T("Profile", "Профил")";
     var rank = Model.Rank;
     var rankName = rank?.Name ?? "Member";
 }
 <h1 class="page-title">Profile</h1>
-<p class="page-lead">Прогресът ти в MasteryLab</p>
+<p class="page-lead">@T("Your progress on MasteryLab", "Прогресът ти в MasteryLab")</p>
 
 <div class="row g-4">
   <div class="col-lg-4">
@@ -26,15 +33,15 @@
           @if (Model.User.Sub != null)
           { <span class="badge-soft green ms-1">@Model.User.Sub.Type</span> }
           else
-          { <span class="badge-soft ms-1">Безплатен</span> }
+          { <span class="badge-soft ms-1">@T("Free", "Безплатен")</span> }
         </div>
         @if (rank != null && rank.MonthsSubscribed > 0)
         {
-          <p class="small text-muted mb-0">Абониран за @rank.MonthsSubscribed month(s)</p>
+          <p class="small text-muted mb-0">@T("Subscribed", "Абониран") за @rank.MonthsSubscribed month(s)</p>
         }
         <hr />
-        <a class="btn btn-sm btn-outline-secondary me-1" asp-controller="Classroom" asp-action="Review">Слаби места</a>
-        <a class="btn btn-sm btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index">Настройки на акаунта</a>
+        <a class="btn btn-sm btn-outline-secondary me-1" asp-controller="Classroom" asp-action="Review">@T("Weak spots", "Слаби места")</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index">@T("Account settings", "Настройки на акаунта")</a>
       </div>
     </div>
   </div>
@@ -43,19 +50,19 @@
     <div class="row g-3 mb-3">
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Точки</div>
+          <div class="small text-muted">@T("Points", "Точки")</div>
           <div class="h3 mb-0">@Model.User.Points</div>
         </div></div>
       </div>
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Преминати уроци</div>
+          <div class="small text-muted">@T("Completed lessons", "Преминати уроци")</div>
           <div class="h3 mb-0">@Model.CompletedLessons</div>
         </div></div>
       </div>
       <div class="col-md-4">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-muted">Активност (поредни дни)</div>
+          <div class="small text-muted">@T("Activity (day streak)", "Активност (поредни дни)")</div>
           <div class="h3 mb-0">@Model.User.StreakDays</div>
         </div></div>
       </div>
@@ -66,7 +73,7 @@
         <h2 class="h6 fw-bold mb-3">Certificates</h2>
         @if (Model.Certificates == null || !Model.Certificates.Any())
         {
-          <p class="text-muted mb-0 small">Завърши всички уроци от нивото, за да вземеш сертифицат.</p>
+          <p class="text-muted mb-0 small">@T("Finish every lesson in the level to earn a certificate.", "Завърши всички уроци от нивото, за да вземеш сертифицат.")</p>
         }
         else
         {

@@ -1,3 +1,5 @@
+using MathematicsLessons.Middleware;
+using MathematicsLessons.Filters;
 using MathematicsLessons.Infrastructure.Data;
 using MathematicsLessons.Infrastructure.Data.Entities;
 using MathematicsLessons.Core.Services;
@@ -48,7 +50,11 @@ public class Program
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
-        builder.Services.AddControllersWithViews();
+        builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<LanguageFilter>();
+});
+builder.Services.AddScoped<LanguageFilter>();
         builder.Services.AddRazorPages();
         builder.Services.AddDistributedMemoryCache();
         builder.Services.AddSession(o =>
@@ -139,6 +145,7 @@ public class Program
         app.UseRouting();
         app.UseSession();
         app.UseAuthentication();
+        app.UseMiddleware<LanguageMiddleware>();
         app.UseAuthorization();
         app.UseRateLimiter();
 

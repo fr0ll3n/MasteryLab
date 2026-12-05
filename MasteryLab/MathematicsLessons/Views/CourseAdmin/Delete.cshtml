@@ -1,6 +1,13 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Level
-@{ ViewData["Title"] = "Изтрий курс"; }
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{ ViewData["Title"] = "@T("Delete course", "Изтрий курс")"; }
 <h1>Delete @Model.Name?</h1>
 <p>Sections: @Model.Topics.Count · Уроци: @Model.Lessons.Count</p>
-<form asp-action="Delete" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><button type="submit" class="btn btn-danger">Изтрий</button></form>
-<a asp-action="Index">Отказ</a>
+<form asp-action="Delete" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id" /><button type="submit" class="btn btn-danger">@T("Delete", "Изтрий")</button></form>
+<a asp-action="Index">@T("Cancel", "Отказ")</a>

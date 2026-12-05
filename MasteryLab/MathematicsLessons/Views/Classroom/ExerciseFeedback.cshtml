@@ -1,23 +1,30 @@
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @using MathematicsLessons.Core.Services
 @model List<MathematicsLessons.Models.ExerciseResultRow>
 @{
-    ViewData["Title"] = "Резултати от упражненията";
+    ViewData["Title"] = "@T("Exercise results", "Резултати от упражненията")";
     var allOk = ViewBag.AllOk as bool? ?? false;
     var lessonId = ViewBag.LessonId as int? ?? 0;
     var correctCount = Model?.Count(r => r.IsCorrect) ?? 0;
     var total = Model?.Count ?? 0;
 }
-<a class="course-back" asp-action="Lesson" asp-route-id="@lessonId">← Назад към урока</a>
-<h1 class="page-title">Резултати</h1>
+<a class="course-back" asp-action="Lesson" asp-route-id="@lessonId">@T("← Back", "← Назад") към урока</a>
+<h1 class="page-title">@T("Results", "Резултати")</h1>
 <p class="page-lead">
-    Верни: <strong>@correctCount / @total</strong>
+    @T("Correct:", "Верни:") <strong>@correctCount / @total</strong>
     @if (allOk)
     {
-        <span class="badge-soft green ms-2">Урокът е завършен</span>
+        <span class="badge-soft green ms-2">@T("Lesson completed", "Урокът е завършен")</span>
     }
     else
     {
-        <span class="badge-soft ms-2">Има грешки</span>
+        <span class="badge-soft ms-2">@T("There are errors", "Има грешки")</span>
     }
 </p>
 
@@ -30,18 +37,18 @@
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     <strong>@(r.Number). @r.Question</strong>
                     @if (r.IsCorrect)
-                    { <span class="badge-soft green">Вярно</span> }
+                    { <span class="badge-soft green">@T("Correct", "Вярно")</span> }
                     else
-                    { <span class="badge-soft" style="background:#fdecea;color:#c0392b">Грешно</span> }
+                    { <span class="badge-soft" style="background:#fdecea;color:#c0392b">@T("Wrong", "Грешно")</span> }
                 </div>
                 <p class="mb-1">
-                    Твоят отговор:
+                    @T("Your answer:", "Твоят отговор:")
                     <span style="color:@(r.IsCorrect ? "var(--green)" : "#c0392b");font-weight:600">
                         @(string.IsNullOrWhiteSpace(r.Given) ? "—" : r.Given)
                     </span>
                 </p>
                 <p class="mb-0">
-                    Верен отговор:
+                    @T("Correct answer:", "Верен отговор:")
                     <span style="color:var(--green);font-weight:600">@r.CorrectSolution</span>
                 </p>
                 @{
@@ -57,7 +64,7 @@
                 @if (!r.IsCorrect && !hintIsAnswer)
                 {
                     <p class="small text-muted mb-0 mt-2">
-                        <strong>Подсказка:</strong> @hint
+                        <strong>@T("Hint:", "Подсказка:")</strong> @hint
                     </p>
                 }
             </div>
@@ -68,11 +75,11 @@
 <div class="hp-cta mb-4 mt-3">
     @if (allOk)
     {
-        <a class="btn btn-primary" asp-action="Lesson" asp-route-id="@lessonId">Към урока</a>
-        <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">Курсове</a>
+        <a class="btn btn-primary" asp-action="Lesson" asp-route-id="@lessonId">@T("Go to lesson", "Към урока")</a>
+        <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">@T("Courses", "Курсове")</a>
     }
     else
     {
-        <a class="btn btn-primary" asp-action="Lesson" asp-route-id="@lessonId">Опитай отново</a>
+        <a class="btn btn-primary" asp-action="Lesson" asp-route-id="@lessonId">@T("Try again", "Опитай отново")</a>
     }
 </div>

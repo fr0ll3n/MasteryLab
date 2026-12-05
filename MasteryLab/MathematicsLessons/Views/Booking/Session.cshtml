@@ -1,6 +1,13 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Appointment
 @{
-    ViewData["Title"] = "Сесия";
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
+    ViewData["Title"] = "@T("Session", "Сесия")";
     var canJoin = ViewBag.CanJoin as bool? ?? false;
     var tooLate = ViewBag.TooLate as bool? ?? false;
     var notYet = ViewBag.NotYet as bool? ?? false;
@@ -8,26 +15,26 @@
 <div class="card p-4 mx-auto" style="max-width:520px">
     <h1 class="h4">Сесия #@Model.Id</h1>
     <ul class="list-unstyled">
-        <li><strong>Дата:</strong> @Model.Date.ToString("dd MMM yyyy HH:mm")</li>
-        <li><strong>Продължителност:</strong> @Model.DurationMinutes мин</li>
-        <li><strong>Статус:</strong> @Model.Status</li>
+        <li><strong>@T("Date:", "Дата:")</strong> @Model.Date.ToString("dd MMM yyyy HH:mm")</li>
+        <li><strong>@T("Duration:", "Продължителност:")</strong> @Model.DurationMinutes мин</li>
+        <li><strong>@T("Status:", "Статус:")</strong> @Model.Status</li>
     </ul>
     @if (canJoin && !string.IsNullOrEmpty(Model.MeetingLink))
     {
         <form asp-action="Join" method="post">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Id" />
-            <button type="submit" class="btn btn-accent w-100 mb-2">Влез в Google Meet</button>
+            <button type="submit" class="btn btn-accent w-100 mb-2">@T("Sign in", "Влез") в Google Meet</button>
         </form>
-        <p class="small text-muted">Можеш да влезеш от 2 мин преди часа до 5 мин след началото.</p>
+        <p class="small text-muted">@T("You can join from 2 minutes before until 5 minutes after the start.", "Можеш да влезеш от 2 мин преди часа до 5 мин след началото.")</p>
     }
     else if (notYet)
     {
-        <div class="alert alert-info">Още е рано. Линкът ще се отключи около часа на сесията.</div>
+        <div class="alert alert-info">@T("Too early. The link unlocks around the session time.", "Още е рано. Линкът ще се отключи около часа на сесията.")</div>
     }
     else if (tooLate)
     {
-        <div class="alert alert-warning">Закъснение над 5 минути – сесията е отбелязана като пропусната.</div>
+        <div class="alert alert-warning">@T("More than 5 minutes late — the session is marked as missed.", "Закъснение над 5 минути – сесията е отбелязана като пропусната.")</div>
     }
-    <a asp-action="Index">← Назад</a>
+    <a asp-action="Index">@T("← Back", "← Назад")</a>
 </div>

@@ -1,6 +1,13 @@
 @model MathematicsLessons.Infrastructure.Data.Entities.Certificate
 @{
-  ViewData["Title"] = "Сертификат";
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
+  ViewData["Title"] = "@T("Certificate", "Сертификат")";
   Layout = "/Views/Shared/_Layout.cshtml";
   var name = ViewBag.DisplayName as string ?? "Студент";
 }
@@ -17,16 +24,16 @@
   }
 </style>
 <div class="no-print mb-3 d-flex gap-2">
-  <a class="btn btn-outline-secondary btn-sm" asp-action="Profile">← Профил</a>
-  <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Принтирай / Запази PDF</button>
+  <a class="btn btn-outline-secondary btn-sm" asp-action="Profile">@T("← Profile", "← Профил")</a>
+  <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">@T("Print / Save PDF", "Принтирай / Запази PDF")</button>
 </div>
 <div class="cert-sheet">
   <div class="pz-pill" style="color:var(--br-primary)">MasteryLab</div>
-  <h1 class="mt-2">Сертификат за завършване</h1>
-  <p class="text-muted mb-4">С настоящото се удостоверява, че</p>
+  <h1 class="mt-2">@T("Certificate", "Сертификат") за завършване</h1>
+  <p class="text-muted mb-4">@T("This certifies that", "С настоящото се удостоверява, че")</p>
   <p class="h3 fw-bold mb-3">@name</p>
-  <p class="text-muted mb-1">е преминал целия път</p>
+  <p class="text-muted mb-1">@T("has completed the full path", "е преминал целия път")</p>
   <p class="h4 fw-bold" style="color:var(--br-primary)">@(Model.Level?.Name ?? ("Level " + Model.LevelId))</p>
   <p class="small text-muted mt-4">Издаден @Model.IssuedAt.ToLocalTime().ToString("dd MMMM yyyy")</p>
-  <p class="small text-muted">Код: <strong>@Model.Code</strong></p>
+  <p class="small text-muted">@T("Code:", "Код:") <strong>@Model.Code</strong></p>
 </div>

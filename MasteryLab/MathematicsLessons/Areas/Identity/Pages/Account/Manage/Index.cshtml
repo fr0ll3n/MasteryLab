@@ -1,3 +1,10 @@
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @page
 @model MathematicsLessons.Areas.Identity.Pages.Account.Manage.IndexModel
 @{
@@ -6,9 +13,9 @@
 }
 <div class="settings-page mx-auto" style="max-width:780px">
     <div class="mb-4">
-        <span class="section-label">Твоят акаунт</span>
-        <h1 class="page-title">Настройки на профила</h1>
-        <p class="page-lead mb-0">Поддържайте данните си за контакт актуални.</p>
+        <span class="section-label">@T("Your account", "Твоят акаунт")</span>
+        <h1 class="page-title">@T("Profile settings", "Настройки на профила")</h1>
+        <p class="page-lead mb-0">@T("Keep your contact details up to date.", "Поддържайте данните си за контакт актуални.")</p>
     </div>
     @if (!string.IsNullOrEmpty(Model.StatusMessage))
     {
@@ -17,31 +24,31 @@
     <div class="card">
         <div class="card-body p-4 p-md-5">
             <div class="mb-4">
-                <div class="small text-muted mb-1">Влезнал с email</div>
+                <div class="small text-muted mb-1">@T("Signed in with email", "Влязъл с имейл")</div>
                 <div class="fw-semibold">@Model.Email</div>
             </div>
             <form method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label" asp-for="Input.FirstName">Име</label>
+                        <label class="form-label" asp-for="Input.FirstName">@T("First name", "Име")</label>
                         <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
                         <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label" asp-for="Input.LastName">Фамилия</label>
+                        <label class="form-label" asp-for="Input.LastName">@T("Last name", "Фамилия")</label>
                         <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
                         <span asp-validation-for="Input.LastName" class="text-danger small"></span>
                     </div>
                     <div class="col-12">
-                        <label class="form-label" asp-for="Input.PhoneNumber">Телефонен номер</label>
+                        <label class="form-label" asp-for="Input.PhoneNumber">@T("Phone number", "Телефонен номер")</label>
                         <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" />
                         <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
-                    <a asp-page="./ChangePassword" class="btn btn-outline-secondary">Смяна на парола</a>
-                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a asp-page="./ChangePassword" class="btn btn-outline-secondary">@T("Change password", "Смяна на парола")</a>
+                    <button type="submit" class="btn btn-primary">@T("Save changes", "Запази промените")</button>
                 </div>
             </form>
         </div>

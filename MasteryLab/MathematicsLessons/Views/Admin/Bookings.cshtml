@@ -1,18 +1,49 @@
 @model List<MathematicsLessons.Infrastructure.Data.Entities.Appointment>
-@{ ViewData["Title"] = "Резервации"; }
-<h1 class="page-title h5">Резервации</h1>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{ ViewData["Title"] = "Private lessons"; }
+<h1 class="page-title h5">Private lessons (all students)</h1>
+<p class="page-lead">View, edit, cancel or remove booked private sessions.</p>
 <table class="table table-sm bg-white shadow-sm">
-<thead><tr><th>Дата</th><th>Потребител</th><th>План</th><th>Статус</th></tr></thead>
+<thead>
+  <tr>
+    <th>Date</th>
+    <th>Student</th>
+    <th>Plan</th>
+    <th>Teacher</th>
+    <th>Status</th>
+    <th></th>
+  </tr>
+</thead>
 <tbody>
 @foreach (var a in Model)
 {
   <tr>
     <td>@a.Date.ToString("g")</td>
-    <td>@a.User?.Email</td>
-    <td>@a.AppointmentPlan?.Name</td>
+    <td><a asp-action="StudentLessons" asp-route-id="@a.UserId">@(a.User?.Email ?? a.UserId)</a></td>
+    <td>@a.AppointmentPlan?.Name (@a.DurationMinutes min)</td>
+    <td class="small">@a.TeacherId</td>
     <td>@a.Status</td>
+    <td class="text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" asp-action="EditBooking" asp-route-id="@a.Id">Edit</a>
+      <form asp-action="CancelBooking" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@a.Id" />
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel</button>
+      </form>
+      <form asp-action="DeleteBooking" method="post" class="d-inline" onsubmit="return confirm('Remove this private lesson?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@a.Id" />
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
   </tr>
 }
 </tbody>
 </table>
-<a asp-action="Index">← Назад</a>
+<a asp-action="Index">← Back</a>

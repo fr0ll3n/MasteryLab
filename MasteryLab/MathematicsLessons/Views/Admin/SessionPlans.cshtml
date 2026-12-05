@@ -1,15 +1,22 @@
 @model List<MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan>
-@{ ViewData["Title"] = "Сесии"; }
-<h1 class="page-title h5">Цени 1h / 1.5h / 2h</h1>
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{ ViewData["Title"] = "@T("Sessions", "Сесии")"; }
+<h1 class="page-title h5">@T("Prices", "Цени") 1h / 1.5h / 2h</h1>
 <table class="table table-sm bg-white shadow-sm">
 @foreach (var p in Model)
 {
   <tr>
-    <td>@p.Name</td><td>@p.DurationMinutes мин</td><td>@p.Price.ToString("0.00") лв</td>
+    <td>@p.Name</td><td>@p.DurationMinutes мин</td><td>@p.Price.ToString("0.00") €</td>
     <td>
       <form asp-action="DeleteSessionPlan" method="post">@Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@p.Id" />
-        <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+        <button type="submit" class="btn btn-sm btn-outline-danger">@T("Delete", "Изтрий")</button>
       </form>
     </td>
   </tr>
@@ -22,6 +29,6 @@
   <input name="DurationMinutes" type="number" class="form-control mb-2" placeholder="Minutes" required />
   <input name="Price" type="number" step="0.01" class="form-control mb-2" placeholder="Price" required />
   <input name="Description" class="form-control mb-2" placeholder="Description" />
-  <button type="submit" class="btn btn-primary">Добави</button>
+  <button type="submit" class="btn btn-primary">@T("Add", "Добави")</button>
 </form>
-<a asp-action="Index">← Назад</a>
+<a asp-action="Index">@T("← Back", "← Назад")</a>

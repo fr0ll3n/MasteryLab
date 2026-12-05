@@ -1,17 +1,24 @@
 @model MathematicsLessons.Models.LevelBlock
 @{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
+@{
     ViewData["Title"] = Model.Level.Name;
     var isStaff = User.IsInRole("Teacher") || User.IsInRole("Admin");
     var firstOpen = true;
 }
 
-<a class="course-back" asp-action="Index">← Всички курсове</a>
+<a class="course-back" asp-action="Index">@T("← All courses", "← Всички курсове")</a>
 
 @if (!Model.IsUnlocked && !isStaff)
 {
     <div class="alert alert-warning">
-        Този курс е заключен. Завършете предишното ниво или получете
-        <a asp-controller="Subscription" asp-action="Plans">Математически ентусиаст</a>.
+        @T("This course is locked. Finish the previous level or get", "Този курс е заключен. Завършете предишното ниво или получете")
+        <a asp-controller="Subscription" asp-action="Plans">@T("Math Enthusiast", "Математически ентусиаст")</a>.
     </div>
 }
 else
@@ -52,7 +59,7 @@ else
                                             }
                                             else if (string.IsNullOrEmpty(row.Lesson.Video) && isStaff)
                                             {
-                                                <span class="small" style="color:#e8c96a">Качване</span>
+                                                <span class="small" style="color:#e8c96a">@T("Upload", "Качване")</span>
                                             }
                                         </a>
                                     }
@@ -81,12 +88,12 @@ else
                 {
                     <a class="btn btn-sm btn-outline-secondary"
                        asp-controller="CourseAdmin" asp-action="Sections"
-                       asp-route-courseId="@Model.Level.Id">Редактиране на раздели</a>
+                       asp-route-courseId="@Model.Level.Id">@T("Edit sections", "Редактиране на раздели")</a>
                 }
             </div>
             <p class="text-muted" style="max-width:36rem">@Model.Level.Description</p>
             <p class="small text-muted mb-0">
-                Отворете раздел вляво, след което изберете урок. Завършените уроци са отбелязани със зелена отметка..
+                @T("Open a section on the left, then pick a lesson. Finished lessons are marked with a green check.", "Отворете раздел вляво, след което изберете урок. Завършените уроци са отбелязани със зелена отметка..")
             </p>
         </div>
     </div>

@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Начало";
+    ViewData["Title"] = "@T("Home", "Начало")";
     var loggedIn = ViewBag.IsLoggedIn as bool? ?? (User.Identity?.IsAuthenticated == true);
     var isSub = ViewBag.IsSubscribed as bool? ?? false;
     var isAdmin = ViewBag.IsAdmin as bool? ?? User.IsInRole("Admin");
     var isTeacher = ViewBag.IsTeacher as bool? ?? User.IsInRole("Teacher");
-    var displayName = ViewBag.DisplayName as string ?? User.Identity?.Name ?? "Ученик";
+    var displayName = ViewBag.DisplayName as string ?? User.Identity?.Name ?? "@T("Student", "Ученик")";
     var continueId = ViewBag.ContinueLessonId as int?;
     var continueTitle = ViewBag.ContinueLessonTitle as string;
     var continueLevel = ViewBag.ContinueLevelName as string;
@@ -19,85 +19,89 @@
 }
 
 @* HERO (Calendly-style: big headline, short support, clear CTA) *@
+@{
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => en);
+}
 <section class="hp-hero">
     <div class="hp-hero-inner">
         @if (!loggedIn)
         {
-            <p class="hp-kicker">Математика от 1. клас до колеж</p>
-            <h1>Математиката не се учи с гледане. Учи се с правене.</h1>
+            <p class="hp-kicker">@T("Math from grade 1 to college", "Математика от 1. клас до колеж")</p>
+            <h1>@T("Math is not learned by watching. It is learned by doing.", "Математиката не се учи с гледане. Учи се с правене.")</h1>
             <p class="hp-sub">
                 MasteryLab е място, където урокът е кратък, практиката идва веднага след него,
                 а когато се объркаш — има примерно решение и път напред. Без хаотични клипове.
                 Без усещането, че „просто не си за числа“.
             </p>
             <div class="hp-cta">
-                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Вход</a>
+                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">@T("Start for free", "Започни безплатно")</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">@T("Log in", "Вход")</a>
             </div>
         }
         else if (isAdmin)
         {
-            <p class="hp-kicker">Администратор</p>
+            <p class="hp-kicker">@T("Administrator", "Администратор")</p>
             <h1>Здравей, @displayName</h1>
-            <p class="hp-sub">Управление на потребители, цени, резервации и съдържанието на курсовете.</p>
+            <p class="hp-sub">@T("Manage", "Управление") на потребители, цени, резервации и съдържанието на курсовете.</p>
             <div class="hp-cta">
-                <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">Админ панел</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">@T("Admin panel", "Админ панел")</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">@T("Courses", "Курсове")</a>
             </div>
         }
         else if (isTeacher)
         {
-            <p class="hp-kicker">Учител</p>
+            <p class="hp-kicker">@T("Teacher", "Учител")</p>
             <h1>Здравей, @displayName</h1>
-            <p class="hp-sub">Качвай видеа, редактирай уроци и следи напредъка на учениците.</p>
+            <p class="hp-sub">@T("Upload videos, edit lessons and track student progress.", "Качвай видеа, редактирай уроци и следи напредъка на учениците.")</p>
             <div class="hp-cta">
-                <a class="btn btn-primary btn-lg" asp-controller="Teacher" asp-action="Dashboard">Табло</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Teacher" asp-action="Dashboard">@T("Dashboard", "Табло")</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">@T("Content", "Съдържание")</a>
             </div>
         }
         else if (isSub)
         {
-            <p class="hp-kicker">Абонамент активен</p>
-            <h1>Продължи оттам, където спря, @displayName</h1>
+            <p class="hp-kicker">@T("Subscription active", "Абонамент активен")</p>
+            <h1>@T("Continue", "Продължи") оттам, където спря, @displayName</h1>
             @if (continueId != null && !string.IsNullOrEmpty(continueTitle))
             {
                 <p class="hp-sub">@continueLevel@(!string.IsNullOrEmpty(continueTopic) ? " · " + continueTopic : "") — <strong>@continueTitle</strong></p>
                 <div class="hp-cta">
-                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Lesson" asp-route-id="@continueId">Към урока</a>
-                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
-                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Lesson" asp-route-id="@continueId">@T("Go to lesson", "Към урока")</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Classroom" asp-action="Index">@T("All courses", "Всички курсове")</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">@T("Private lesson", "Частен урок")</a>
                 </div>
             }
             else
             {
-                <p class="hp-sub">Целият каталог е отворен. Избери тема или запази час с учител.</p>
+                <p class="hp-sub">@T("The full catalog is open. Pick a topic or book a teacher.", "Целият каталог е отворен. Избери тема или запази час с учител.")</p>
                 <div class="hp-cta">
-                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Курсове</a>
-                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">@T("Courses", "Курсове")</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">@T("Private lesson", "Частен урок")</a>
                 </div>
             }
-            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни · Днес: @goalDone / @goalTarget</p>
+            <p class="hp-fine">Завършени: @completed · @T("Points:", "Точки:") @points · Серия: @streak дни · Днес: @goalDone / @goalTarget</p>
         }
         else
         {
-            <p class="hp-kicker">Безплатен акаунт</p>
+            <p class="hp-kicker">@T("Free account", "Безплатен акаунт")</p>
             <h1>Здравей, @displayName</h1>
             <p class="hp-sub">
-                Имаш три видео урока, за да пробваш платформата. След тях каталогът се заключва,
-                докато не избереш месечен или годишен план.
+                @T("You have three video lessons to try the platform. After that the catalog locks", "Имаш @T("three video lessons", "три видео урока"), за да пробваш платформата. След тях каталогът се заключва,")
+                @T("until you choose a monthly or yearly plan.", "докато не избереш месечен или годишен план.")
             </p>
             <div class="hp-cta">
-                <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Планове</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">@T("Go to courses", "Към курсовете")</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">@T("Plans", "Планове")</a>
             </div>
-            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни</p>
+            <p class="hp-fine">Завършени: @completed · @T("Points:", "Точки:") @points · Серия: @streak дни</p>
         }
     </div>
 </section>
 
 @* LONG TEXT BLOCKS (no card spam) *@
 <section class="hp-block">
-    <h2>Какво всъщност е математиката?</h2>
+    <h2>@T("What is mathematics, really?", "Какво всъщност е математиката?")</h2>
     <p>
         Математиката не е сбор от формули за наизустяване. Тя е език за описване на закономерности —
         колко, кога, с каква скорост, при какви условия. От броенето в първи клас до граници и производни
@@ -112,15 +116,15 @@
 
 <section class="hp-split">
     <div class="hp-split-text">
-        <h2>Защо толкова хора се затрудняват?</h2>
+        <h2>@T("Why do so many people struggle?", "Защо толкова хора се затрудняват?")</h2>
         <p>
             Не защото „нямат клетка“. По-често защото материалът в училище минава бързо, пропуските се трупат,
             а срамът да попиташ расте с всеки следващ клас. Един неразбран урок за дроби се превръща в стена
             при уравнения. Една объркана идея за функция прави анализа да изглежда невъзможен.
         </p>
         <p>
-            Друг проблем е пасивното гледане. Човек гледа обяснение, кима, после седнал пред празен лист —
-            и нищо. Разбирането се случва, когато <em>ти</em> решаваш, грешиш и виждаш къде точно се обърка мисълта.
+            @T("Another problem is passive watching. You watch an explanation, nod, then sit before a blank page —", "Друг проблем е пасивното гледане. Човек гледа обяснение, кима, после седнал пред празен лист —")
+            @T("and nothing. Understanding happens when", "и нищо. Разбирането се случва, когато") <em>ти</em> @T("you solve, err and see exactly where the thought went wrong.", "решаваш, грешиш и виждаш къде точно се обърка мисълта.")
         </p>
     </div>
     <div class="hp-split-media">
@@ -129,29 +133,29 @@
 </section>
 
 <section class="hp-block">
-    <h2>Защо хората са непоследователни?</h2>
+    <h2>@T("Why are people inconsistent?", "Защо хората са непоследователни?")</h2>
     <p>
         Мотивацията идва на вълни. В понеделник има план „всеки ден по един урок“. В сряда има контролно по друг предмет.
         В петък остава само умората. Без ясна следваща стъпка и без усещане за напредък лесно се отказваме —
         не защото материалът е невъзможен, а защото пътят изглежда безкрай и мъглив.
     </p>
     <p>
-        Последователността се гради от малки, видими победи: довършен урок, решени задачи, отключена следваща тема.
-        Когато знаеш <em>какво точно следва</em> и виждаш, че вчерашният труд е зачетен, по-лесно се връщаш утре.
+        @T("Consistency is built from small visible wins: a finished lesson, solved problems, the next topic unlocked.", "Последователността се гради от малки, видими победи: довършен урок, решени задачи, отключена следваща тема.")
+        @T("When you know", "Когато знаеш") <em>@T("what comes next", "какво точно следва")</em> @T("and you see yesterday’s work counted, it is easier to return tomorrow.", "и виждаш, че вчерашният труд е зачетен, по-лесно се връщаш утре.")
     </p>
 </section>
 
 <section class="hp-split hp-split-reverse">
     <div class="hp-split-text">
-        <h2>Талантът не стига</h2>
+        <h2>@T("Talent is not enough", "Талантът не стига")</h2>
         <p>
             Има ученици, на които числата „лягат“ по-бързо. Това помага в началото. Дългосрочно обаче печели
             навикът: редовна практика, връщане към слабите места, търпение при грешка. Талант без работа
             спира на първата сериозна стена. Работа без талант минава стената — по-бавно, но сигурно.
         </p>
         <p>
-            Затова MasteryLab не е построен около идеята „само за отличници“. Построен е около идеята
-            „всеки следващ урок е достижим, ако предният е изработен“.
+            @T("So MasteryLab is not built around “only for straight-A students”. It is built around", "Затова MasteryLab не е построен около идеята „само за отличници“. Построен е около идеята")
+            @T("“every next lesson is reachable if the previous one was done”.", "„всеки следващ урок е достижим, ако предният е изработен“.")
         </p>
     </div>
     <div class="hp-split-media">
@@ -160,7 +164,7 @@
 </section>
 
 <section class="hp-block">
-    <h2>Защо съществува този сайт?</h2>
+    <h2>@T("Why does this site exist?", "Защо съществува този сайт?")</h2>
     <p>
         Защото между училището и случайните видеа в интернет често липсва среда, в която материалът е
         подреден по класове и теми, практиката е задължителна част от урока, а при нужда има човек —
@@ -175,21 +179,21 @@
 
 <section class="hp-split">
     <div class="hp-split-text">
-        <h2>Какво получаваш, когато се включиш?</h2>
+        <h2>@T("What do you get when you join?", "Какво получаваш, когато се включиш?")</h2>
         <p>
-            <strong>Структура.</strong> Не плейлист без край, а нива, секции и уроци, подредени както се учи в училище —
-            плюс висша математика за следващата стъпка.
+            <strong>@T("Structure.", "Структура.")</strong> @T("Not an endless playlist, but levels, sections and lessons ordered as in school —", "Не плейлист без край, а нива, секции и уроци, подредени както се учи в училище —")
+            @T("plus college math for the next step.", "плюс висша математика за следващата стъпка.")
         </p>
         <p>
-            <strong>Практика.</strong> След видеото има задачи. Ако сбъркаш, виждаш примерно решение. Това е разликата
-            между „гледах“ и „умея“.
+            <strong>@T("Practice.", "@T("Practice.", "@T("Practice", "Практика").")")</strong> @T("After the video there are problems. If you err, you see a sample solution. That is the difference", "След видеото има задачи. Ако сбъркаш, виждаш примерно решение. Това е разликата")
+            @T("between “I watched” and “I can”.", "между „гледах“ и „умея“.")
         </p>
         <p>
-            <strong>Напредък, който се вижда.</strong> Точки, серии, цели за деня, сертификат когато завършиш цяло ниво.
+            <strong>@T("Progress you can see.", "Напредък, който се вижда.")</strong> @T("Points, streaks, daily goals, a certificate when you finish a full level.", "Точки, серии, цели за деня, сертификат когато завършиш цяло ниво.")
         </p>
         <p>
-            <strong>Човешка помощ при нужда.</strong> С платен план можеш да запазиш частен урок с учител в работните часове.
-            Има и публични срещи в Discord в петък и събота.
+            <strong>@T("Human help when needed.", "Човешка помощ при нужда.")</strong> @T("With a paid plan you can book a private lesson with a teacher during working hours.", "С платен план можеш да запазиш частен урок с учител в работните часове.")
+            @T("There are also public Discord meetings on Friday and Saturday.", "Има и публични срещи в Discord в петък и събота.")
         </p>
     </div>
     <div class="hp-split-media">
@@ -198,44 +202,44 @@
 </section>
 
 <section class="hp-block">
-    <h2>Какво получаваш веднага след регистрация?</h2>
+    <h2>@T("What do you get right after registration?", "Какво получаваш веднага след регистрация?")</h2>
     <p>
-        Безплатен достъп до <strong>три видео урока</strong> по избор — от който и да е курс в каталога.
-        Достатъчно, за да усетиш темпото на обясненията и стила на задачите. Без карта. Без абонамент на сила.
+        @T("Free access to", "Безплатен достъп до") <strong>@T("three video lessons", "три видео урока")</strong> @T("of your choice — from any course in the catalog.", "по избор — от който и да е курс в каталога.")
+        @T("Enough to feel the pace of explanations and the style of problems. No card. No forced subscription.", "Достатъчно, за да усетиш темпото на обясненията и стила на задачите. Без карта. Без абонамент на сила.")
     </p>
     <p>
-        Когато решиш, че искаш целия каталог, частни уроци и свобода да скачаш между темите без лимит,
-        избираш месечен или годишен план. Дотогава нищо не те гони.
+        @T("When you decide you want the full catalog, private lessons and freedom to jump between topics,", "Когато решиш, че искаш целия каталог, частни уроци и свобода да скачаш между темите без лимит,")
+        @T("you choose monthly or yearly. Until then nothing chases you.", "избираш месечен или годишен план. Дотогава нищо не те гони.")
     </p>
 </section>
 
 <section class="hp-block hp-closing">
-    <h2>Математиката се учи. Не се „има“ или „няма“.</h2>
+    <h2>@T("Math is learned. It is not something you simply “have” or “don’t”.", "Математиката се учи. Не се „има“ или „няма“.")</h2>
     <p>
-        Пропуските се запълват. Темпото се настройва. Урок след урок стената става стълба.
-        Ако си готов да започнеш с една малка стъпка — три безплатни урока са точно това.
+        @T("Gaps get filled. The pace adjusts. Lesson by lesson the wall becomes a staircase.", "Пропуските се запълват. Темпото се настройва. Урок след урок стената става стълба.")
+        @T("If you are ready for one small step — three free lessons are exactly that.", "Ако си готов да започнеш с една малка стъпка — три безплатни урока са точно това.")
     </p>
     <div class="hp-cta mt-3">
         @if (!loggedIn)
         {
-            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a>
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">@T("Create an account", "Създай акаунт")</a>
             @if (loggedIn)
             {
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="Placement" asp-action="Index">Направи тест за ниво</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Placement" asp-action="Index">@T("Take the level test", "Направи тест за ниво")</a>
             }
             else
             {
-                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Placement">Направи тест за ниво</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Placement">@T("Take the level test", "Направи тест за ниво")</a>
             }
         }
         else if (isSub)
         {
-            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">@T("Go to courses", "Към курсовете")</a>
         }
         else
         {
-            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Продължи с трите урока</a>
-            <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Виж плановете</a>
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">@T("Continue", "Продължи") с трите урока</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">@T("See the plans", "Виж плановете")</a>
         }
     </div>
 </section>

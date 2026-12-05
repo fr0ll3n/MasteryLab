@@ -1,6 +1,10 @@
+@{
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => en);
+}
 @model IEnumerable<MathematicsLessons.Infrastructure.Data.Entities.Sub>
 @{
-  ViewData["Title"] = "Планове";
+  ViewData["Title"] = "@T("Plans", "Планове")";
   var loggedIn = User.Identity?.IsAuthenticated == true;
   var isSubscriber = ViewBag.IsSubscribed as bool? ?? false;
   var plans = Model?.ToList() ?? new List<MathematicsLessons.Infrastructure.Data.Entities.Sub>();
@@ -8,11 +12,11 @@
   var annual = plans.FirstOrDefault(p => p.Type.Contains("Annual", StringComparison.OrdinalIgnoreCase) || p.PricePerYear > 0);
 }
 <div class="text-center mb-4">
-  <div class="pz-pill" style="color:var(--br-primary)">Цени</div>
-  <h1 class="page-title">Избери как да учиш</h1>
+  <div class="pz-pill" style="color:var(--br-primary)">@T("Prices", "Цени")</div>
+  <h1 class="page-title">@T("Choose", "Избери") как да учиш</h1>
   <p class="page-lead mx-auto">
-    Всеки нов акаунт започва с <strong>Безплатен</strong> достъп (3 видео урока от каталога).
-    Месечният или годишният план отключват всички курсове, частни уроци и сертификати.
+    @T("Every new account starts with", "Всеки нов акаунт започва с") <strong>@T("Free", "Безплатен")</strong> @T("access (3 video lessons from the catalog).", "достъп (3 видео урока от каталога).")
+    @T("Monthly or yearly plans unlock all courses, private lessons and certificates.", "Месечният или годишният план отключват всички курсове, частни уроци и сертификати.")
   </p>
 </div>
 
@@ -20,23 +24,23 @@
   <div class="col-md-4">
     <div class="card h-100">
       <div class="card-body p-4 d-flex flex-column">
-        <span class="badge-soft mb-2">Включено</span>
-        <h2 class="h5">Безплатен</h2>
-        <p class="small text-muted">Автоматично при регистрация — без карта.</p>
-        <div class="h2 fw-bold mb-3">0 <small class="fs-6 text-muted">лв.</small></div>
+        <span class="badge-soft mb-2">@T("Included", "Включено")</span>
+        <h2 class="h5">@T("Free", "Безплатен")</h2>
+        <p class="small text-muted">@T("Automatic on registration — no card.", "Автоматично при регистрация — без карта.")</p>
+        <div class="h2 fw-bold mb-3">0 <small class="fs-6 text-muted">€</small></div>
         <ul class="small text-muted mb-4">
-          <li>3 видео урока по избор</li>
-          <li>Упражнения към тези уроци</li>
-          <li>Профил, точки и серия</li>
-          <li>Тест за ниво (placement)</li>
+          <li>@T("3 video lessons", "3 видео урока") по избор</li>
+          <li>@T("Exercises", "Упражнения") към тези уроци</li>
+          <li>@T("Profile, points and streak", "Профил, точки и серия")</li>
+          <li>@T("Level test", "Тест за ниво") (placement)</li>
         </ul>
         <div class="mt-auto">
         @if (!loggedIn)
-        { <a class="btn btn-outline-secondary w-100" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a> }
+        { <a class="btn btn-outline-secondary w-100" asp-area="Identity" asp-page="/Account/Register">@T("Create an account", "Създай акаунт")</a> }
         else if (!isSubscriber)
-        { <button class="btn btn-outline-secondary w-100" disabled>Твоят текущ достъп</button> }
+        { <button class="btn btn-outline-secondary w-100" disabled>@T("Your current access", "Твоят текущ достъп")</button> }
         else
-        { <span class="small text-muted">Вече си на платен план</span> }
+        { <span class="small text-muted">@T("You are already on a paid plan", "Вече си на платен план")</span> }
         </div>
       </div>
     </div>
@@ -48,31 +52,31 @@
     <div class="card h-100 @(isAnnual ? "plan-featured" : "")">
       <div class="card-body p-4 d-flex flex-column">
         <span class="badge-soft mb-2">@(isAnnual ? "Най-добра стойност" : "Гъвкав")</span>
-        <h2 class="h5">@(isAnnual ? "Годишен" : "Месечен")</h2>
+        <h2 class="h5">@(isAnnual ? "@T("Yearly", "Годишен")" : "@T("Monthly", "Месечен")")</h2>
         <p class="small text-muted">@plan.Description</p>
         @if (isAnnual)
         {
-          <div class="h2 fw-bold mb-0">@plan.PricePerYear.ToString("0.00") <small class="fs-6 text-muted">лв./година</small></div>
-          <div class="small text-muted mb-3">≈ @plan.PricePerMonth.ToString("0.00") лв./мес. при годишно плащане</div>
+          <div class="h2 fw-bold mb-0">@plan.PricePerYear.ToString("0.00") <small class="fs-6 text-muted">@T("€/year", "€/година")</small></div>
+          <div class="small text-muted mb-3">≈ @plan.PricePerMonth.ToString("0.00") @T("€/mo", "€/мес.") при годишно плащане</div>
         }
         else
         {
-          <div class="h2 fw-bold mb-3">@plan.PricePerMonth.ToString("0.00") <small class="fs-6 text-muted">лв./месец</small></div>
+          <div class="h2 fw-bold mb-3">@plan.PricePerMonth.ToString("0.00") <small class="fs-6 text-muted">@T("€/month", "€/месец")</small></div>
         }
         <ul class="small text-muted mb-4">
-          <li>Неограничени уроци — всички нива</li>
-          <li>Без заключване след 3 видеа</li>
-          <li>Частни уроци 1:1</li>
-          <li>Сертификати и прогрес</li>
-          <li>Публични сесии (Discord)</li>
+          <li>@T("Unlimited lessons — all levels", "Неограничени уроци — всички нива")</li>
+          <li>@T("No lock after 3 videos", "Без заключване след 3 видеа")</li>
+          <li>@T("Private lessons", "Частни уроци") 1:1</li>
+          <li>@T("Certificates", "Сертификати") и прогрес</li>
+          <li>@T("Public sessions (Discord)", "Публични сесии (Discord)")</li>
         </ul>
         <div class="mt-auto">
         @if (!loggedIn)
-        { <a class="btn btn-primary w-100" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a> }
+        { <a class="btn btn-primary w-100" asp-area="Identity" asp-page="/Account/Register">@T("Start for free", "Започни безплатно")</a> }
         else if (isSubscriber)
-        { <button class="btn btn-outline-secondary w-100" disabled>Абониран</button> }
+        { <button class="btn btn-outline-secondary w-100" disabled>@T("Subscribed", "Абониран")</button> }
         else
-        { <a class="btn btn-primary w-100" asp-action="Checkout" asp-route-planId="@plan.Id">Към плащане</a> }
+        { <a class="btn btn-primary w-100" asp-action="Checkout" asp-route-planId="@plan.Id">@T("To payment", "Към плащане")</a> }
         </div>
       </div>
     </div>
@@ -80,68 +84,68 @@
 }
 </div>
 
-<p class="section-label">Сравнение на плановете</p>
+<p class="section-label">@T("Comparison", "Сравнение") на плановете</p>
 <div class="table-responsive mb-5">
   <table class="table plan-compare">
     <thead>
       <tr>
         <th></th>
-        <th class="text-center">Безплатен</th>
-        <th class="text-center">Месечен</th>
-        <th class="text-center">Годишен</th>
+        <th class="text-center">@T("Free", "Безплатен")</th>
+        <th class="text-center">@T("Monthly", "Месечен")</th>
+        <th class="text-center">@T("Yearly", "Годишен")</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>Видео уроци</td>
-        <td class="text-center">3 общо</td>
-        <td class="text-center">Неограничено</td>
-        <td class="text-center">Неограничено</td>
+        <td>@T("Video lessons", "@T("Video lessons", "@T("Type", "Вид")ео уроци")")</td>
+        <td class="text-center">@T("3 total", "3 общо")</td>
+        <td class="text-center">@T("Unlimited", "Неограничено")</td>
+        <td class="text-center">@T("Unlimited", "Неограничено")</td>
       </tr>
       <tr>
-        <td>Упражнения след урок</td>
+        <td>@T("Exercises", "Упражнения") след урок</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Всички нива (1.–12. + колеж)</td>
+        <td>@T("All", "Всички") нива (1.–12. + колеж)</td>
         <td class="text-center">—</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Свободен избор на тема (без ред)</td>
+        <td>@T("Free topic choice (no order)", "Свободен избор на тема (без ред)")</td>
         <td class="text-center">—</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Частен урок с учител</td>
+        <td>@T("Private lesson", "Частен урок") с учител</td>
         <td class="text-center">—</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Публични сесии</td>
+        <td>@T("Public sessions", "Публични сесии")</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Сертификат при завършено ниво</td>
+        <td>@T("Certificate", "Сертификат") при завършено ниво</td>
         <td class="text-center">—</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Профил, точки, серия</td>
+        <td>@T("Profile, points, streak", "Профил, точки, серия")</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
       </tr>
       <tr>
-        <td>Тест за ниво</td>
+        <td>@T("Level test", "Тест за ниво")</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
         <td class="text-center">✓</td>
@@ -150,14 +154,14 @@
   </table>
 </div>
 
-<p class="section-label">Какво отключва платеният достъп</p>
+<p class="section-label">@T("What paid access unlocks", "Какво отключва платеният достъп")</p>
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <h3 class="h6">Скачай към всяка тема</h3>
-    <p class="small text-muted mb-0">Вече си силен по алгебра? Отвори Advanced или College без да минаваш Beginner. Безплатният план ограничава до 3 видеа за проба.</p>
+    <h3 class="h6">@T("Jump to any topic", "Скачай към всяка тема")</h3>
+    <p class="small text-muted mb-0">@T("Already strong in algebra? Open Advanced or College without Beginner. The free plan limits you to 3 trial videos.", "Вече си силен по алгебра? Отвори Advanced или College без да минаваш Beginner. Безплатният план ограничава до 3 видеа за проба.")</p>
   </div>
   <div class="col-md-6">
-    <h3 class="h6">Плащане (демо)</h3>
-    <p class="small text-muted mb-0">Екранът имитира PayPal за учебния проект. След потвърждение акаунтът получава пълен достъп веднага.</p>
+    <h3 class="h6">@T("Payment", "Плащане") (демо)</h3>
+    <p class="small text-muted mb-0">@T("This screen simulates PayPal for the school project. After confirm, the account gets full access immediately.", "Екранът имитира PayPal за учебния проект. След потвърждение акаунтът получава пълен достъп веднага.")</p>
   </div>
 </div>

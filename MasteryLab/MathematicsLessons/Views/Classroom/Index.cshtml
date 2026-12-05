@@ -1,23 +1,30 @@
 @model MathematicsLessons.Models.ClassroomPage
+@{
+    var __lang = ViewBag.Lang as string
+        ?? (Context.Items[MathematicsLessons.Core.Services.SiteLanguage.CookieName] as string)
+        ?? MathematicsLessons.Core.Services.SiteLanguage.Default;
+    Func<string, string, string> T = ViewBag.T as Func<string, string, string>
+        ?? new Func<string, string, string>((en, bg) => MathematicsLessons.Core.Services.SiteLanguage.T(__lang, en, bg));
+}
 @{ ViewData["Title"] = "Courses"; }
 <div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
   <div>
-    <h1 class="page-title">Научи математика по пътеката</h1>
+    <h1 class="page-title">@T("Learn math along the path", "Научи математика по пътеката")</h1>
     <p class="page-lead mb-0">
       @if (Model.IsSubscribed)
-      { <span class="badge-soft green">Математически ентусиаст</span> <span class="small text-muted ms-1">Пълен достъп</span> }
+      { <span class="badge-soft green">@T("Math Enthusiast", "Математически ентусиаст")</span> <span class="small text-muted ms-1">@T("Full access", "Пълен достъп")</span> }
       else
-      { <span class="badge-soft">Free</span> <span class="small text-muted ms-1">Първи Beginner урок —
-        <a asp-controller="Subscription" asp-action="Plans">Виш цени</a></span> }
+      { <span class="badge-soft">Free</span> <span class="small text-muted ms-1">@T("First Beginner lesson —", "Първи Beginner урок —")
+        <a asp-controller="Subscription" asp-action="Plans">@T("See prices", "Виш цени")</a></span> }
     </p>
   </div>
-  <a class="btn btn-outline-secondary btn-sm" asp-controller="Subscription" asp-action="Plans">Абонамент</a>
+  <a class="btn btn-outline-secondary btn-sm" asp-controller="Subscription" asp-action="Plans">@T("Subscription", "Абонамент")</a>
 </div>
 
 <form method="get" class="mb-4" asp-action="Index">
   <div class="input-group" style="max-width:480px">
     <input type="search" name="q" value="@Model.SearchQuery" class="form-control" placeholder="Търси уроци, раздели…" />
-    <button type="submit" class="btn btn-primary">Търсене</button>
+    <button type="submit" class="btn btn-primary">@T("Search", "Търсене")</button>
   </div>
 </form>
 @if (!string.IsNullOrEmpty(Model.SearchQuery))
@@ -26,7 +33,7 @@
     <div class="card-body">
       <h2 class="h6 mb-3">Results for “@Model.SearchQuery” (@Model.SearchHits.Count)</h2>
       @if (!Model.SearchHits.Any())
-      { <p class="text-muted mb-0">Няма съвпадащи уроци.</p> }
+      { <p class="text-muted mb-0">@T("No matching lessons.", "Няма съвпадащи уроци.")</p> }
       else
       {
         <div class="list-group list-group-flush">
@@ -38,11 +45,11 @@
               <div class="small text-muted">@hit.LevelName · @hit.TopicName</div>
             </div>
             <div>
-              @if (hit.IsCompleted) { <span class="badge-soft green me-1">Готово</span> }
+              @if (hit.IsCompleted) { <span class="badge-soft green me-1">@T("Done", "Готово")</span> }
               @if (hit.IsUnlocked)
-              { <a class="btn btn-sm btn-primary" asp-action="Lesson" asp-route-id="@hit.LessonId">Отворено</a> }
+              { <a class="btn btn-sm btn-primary" asp-action="Lesson" asp-route-id="@hit.LessonId">@T("Open", "Отворено")</a> }
               else
-              { <span class="btn btn-sm btn-outline-secondary disabled">Заключено</span> }
+              { <span class="btn btn-sm btn-outline-secondary disabled">@T("Locked", "Заключено")</span> }
             </div>
           </div>
         }
@@ -55,7 +62,7 @@
 
 @if (Model.Levels == null || !Model.Levels.Any())
 {
-  <div class="alert alert-warning">Няма курсове в базата данни. Администратор: run Update-Database (CatalogSeed).</div>
+  <div class="alert alert-warning">@T("No courses in the database. Admin: run Update-Database (CatalogSeed).", "Няма курсове в базата данни. Администратор: run Update-Database (CatalogSeed).")</div>
 }
 else
 {
@@ -84,11 +91,11 @@ else
           <div class="small text-muted mb-3">@block.Completed / @block.Total lessons</div>
           @if (locked)
           {
-            <a class="btn btn-sm btn-primary mt-auto" asp-controller="Subscription" asp-action="Plans">Отключи</a>
+            <a class="btn btn-sm btn-primary mt-auto" asp-controller="Subscription" asp-action="Plans">@T("Unlock", "Отключи")</a>
           }
           else
           {
-            <a class="btn btn-sm btn-primary mt-auto" asp-action="Level" asp-route-id="@block.Level.Id">Отвори курс</a>
+            <a class="btn btn-sm btn-primary mt-auto" asp-action="Level" asp-route-id="@block.Level.Id">@T("Open", "Отвори") курс</a>
           }
         </div>
       </div>
