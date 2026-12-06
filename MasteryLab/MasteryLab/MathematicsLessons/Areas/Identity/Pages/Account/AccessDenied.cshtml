@@ -1,0 +1,10 @@
+@page
+@{
+    ViewData["Title"] = "Достъп отказан";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrap text-center">
+    <h1 class="page-title h3">Достъпът е отказан</h1>
+    <p class="page-lead mx-auto">Нямате права за тази страница.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Начало</a>
+</div>

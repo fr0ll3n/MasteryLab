@@ -1,0 +1,139 @@
+@{
+    ViewData["Title"] = "Book private lesson";
+    var plans = ViewBag.Plans as List<MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan> ?? new();
+    var teachers = ViewBag.Teachers as List<MathematicsLessons.Models.TeacherOption> ?? new();
+    var selectedPlanId = ViewBag.SelectedPlanId as int?;
+    var selectedTeacherId = ViewBag.SelectedTeacherId as string;
+    var selectedDate = ViewBag.SelectedDate as string;
+    var selectedPlan = ViewBag.SelectedPlan as MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan;
+    var hours = ViewBag.Hours as List<string> ?? new();
+    var availableDays = ViewBag.AvailableDays as List<string> ?? new();
+    var minDate = ViewBag.MinDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
+    var maxDate = ViewBag.MaxDate as string ?? DateTime.Today.AddDays(60).ToString("yyyy-MM-dd");
+}
+<a class="course-back" asp-action="Index">← Моите сесии</a>
+<h1 class="page-title">Запази частен урок</h1>
+<p class="page-lead">@ViewBag.TimeZoneNote</p>
+@if (ViewBag.WorkHoursNote != null)
+{
+    <p class="small text-muted mb-3">@ViewBag.WorkHoursNote</p>
+}
+
+<p class="section-label">1 · Продължителност и цена</p>
+<div class="row g-3 mb-4">
+@foreach (var p in plans)
+{
+    var active = selectedPlanId == p.Id;
+    <div class="col-md-4">
+        <a class="card duration-card h-100 text-decoration-none @(active ? "plan-featured" : "")"
+           asp-action="Book" asp-route-planId="@p.Id" asp-route-date="@selectedDate" asp-route-teacherId="@selectedTeacherId">
+            <div class="card-body p-3">
+                <h2 class="h6 mb-1">@p.Name</h2>
+                <div class="h5 fw-bold">@p.Price.ToString("0.00") <small class="fs-6 text-muted">EUR</small></div>
+                <p class="small text-muted mb-0">@p.Description</p>
+            </div>
+        </a>
+    </div>
+}
+</div>
+
+@if (selectedPlan != null)
+{
+    <form method="get" asp-action="Book" class="card mb-4" id="bookFilters">
+        <div class="card-body p-4">
+            <input type="hidden" name="planId" value="@selectedPlan.Id" />
+            <p class="section-label">2 · Учител</p>
+            <div class="mb-3">
+                <select name="teacherId" class="form-select" required onchange="this.form.submit()">
+                    <option value="">Избери учител…</option>
+                    @foreach (var t in teachers)
+                    {
+                        if (t.Id == selectedTeacherId)
+                        { <option value="@t.Id" selected>@t.Name</option> }
+                        else
+                        { <option value="@t.Id">@t.Name</option> }
+                    }
+                </select>
+            </div>
+
+            @if (!string.IsNullOrEmpty(selectedTeacherId))
+            {
+                <p class="section-label">3 · Дни, в които този учител все още има свободни часове</p>
+                @if (availableDays.Count == 0)
+                {
+                    <p class="text-muted small">За този период няма свободни дни през следващите 45 дни. Опитайте с друг преподавател или изберете по-кратка сесия.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var d in availableDays.Take(21))
+                        {
+                            var isSel = d == selectedDate;
+                            <a class="btn btn-sm @(isSel ? "btn-primary" : "btn-outline-secondary")"
+                               asp-action="Book"
+                               asp-route-planId="@selectedPlan.Id"
+                               asp-route-teacherId="@selectedTeacherId"
+                               asp-route-date="@d">
+                                @DateTime.Parse(d).ToString("ddd dd MMM")
+                            </a>
+                        }
+                    </div>
+                    @if (availableDays.Count > 21)
+                    {
+                        <p class="small text-muted">Показват се първите 21 свободни дни. Или изберете произволна дата по-долу.</p>
+                    }
+                    <p class="section-label">Or pick a date</p>
+                    <input type="date" name="date" class="form-control" min="@minDate" max="@maxDate"
+                           value="@selectedDate" onchange="this.form.submit()"
+                           list="freeDaysList" />
+                    <datalist id="freeDaysList">
+                        @foreach (var d in availableDays)
+                        { <option value="@d"></option> }
+                    </datalist>
+                }
+            }
+        </div>
+    </form>
+}
+
+@if (selectedPlan != null && !string.IsNullOrEmpty(selectedTeacherId) && !string.IsNullOrEmpty(selectedDate))
+{
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <p class="section-label">4 · Свободни часове на @selectedDate</p>
+            @if (hours.Count == 0)
+            {
+                <p class="text-muted mb-0">
+                    Няма свободни часове за този ден.
+                    Изберете друг ден от списъка по-горе.
+                </p>
+            }
+            else
+            {
+                <form method="post" asp-action="Book">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="planId" value="@selectedPlan.Id" />
+                    <input type="hidden" name="teacherId" value="@selectedTeacherId" />
+                    <input type="hidden" name="date" value="@selectedDate" />
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var h in hours)
+                        {
+                            <label class="btn btn-outline-primary hour-chip">
+                                <input type="radio" name="hour" value="@h" required class="d-none" />
+                                @h
+                            </label>
+                        }
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Бележка (по желание)</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Topic…"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="text-muted small">@selectedPlan.Name · <strong>@selectedPlan.Price.ToString("0.00") EUR</strong></div>
+                        <button type="submit" class="btn btn-primary">Към плащане</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+}

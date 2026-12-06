@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Резултат · тест за ниво";
+    var score = ViewBag.Score as int? ?? 0;
+    var max = ViewBag.MaxScore as int? ?? 150;
+    var band = ViewBag.BandLabel as string ?? "";
+    var levelName = ViewBag.LevelName as string ?? "";
+    var levelId = ViewBag.LevelId as int? ?? 1;
+    var gradeRange = ViewBag.GradeRange as string ?? "";
+}
+<h1 class="page-title">Резултат</h1>
+<p class="page-lead">Точки: <strong>@score / @max</strong></p>
+<p>Най-висока успешна лента: <strong>@band</strong></p>
+<p>Препоръчан курс: <strong>@levelName</strong> <span class="text-muted">(@gradeRange)</span></p>
+<div class="hp-cta mt-3">
+    <a class="btn btn-primary" asp-controller="Classroom" asp-action="Level" asp-route-id="@levelId">Към препоръчаното ниво</a>
+    <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Нов опит</a>
+</div>

@@ -1,0 +1,18 @@
+@using MathematicsLessons.Infrastructure.Data.Entities
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<User> SignInManager
+@{
+}
+@if (SignInManager.IsSignedIn(User))
+{
+    <a class="btn btn-sm btn-outline-secondary" asp-controller="Account" asp-action="Profile">Профил</a>
+    <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Изход</button>
+    </form>
+}
+else
+{
+    <a class="btn btn-sm btn-login" asp-area="Identity" asp-page="/Account/Login">Вход</a>
+    <a class="btn btn-sm btn-primary" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+}

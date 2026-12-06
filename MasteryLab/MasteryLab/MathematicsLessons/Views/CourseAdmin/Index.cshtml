@@ -1,0 +1,19 @@
+@model List<MathematicsLessons.Infrastructure.Data.Entities.Level>
+@{ ViewData["Title"] = "Manage courses"; }
+<h1>Управление на курсове</h1>
+<p><a asp-action="Create">Създай курс</a> | <a asp-controller="Teacher" asp-action="Dashboard">Табло за учители</a></p>
+<table class="table">
+<thead><tr><th>Поръчка</th><th>Име</th><th>Оценки</th><th>Раздели</th><th>Уроци</th><th></th></tr></thead>
+<tbody>
+@foreach (var c in Model) {
+<tr>
+<td>@c.SortOrder</td><td>@c.Name</td><td>@c.GradeRange</td><td>@c.Topics.Count</td><td>@c.Lessons.Count</td>
+<td>
+<a asp-action="Details" asp-route-id="@c.Id">Детайли</a> |
+<a asp-action="Edit" asp-route-id="@c.Id">Редактирай</a> |
+<a asp-action="Sections" asp-route-courseId="@c.Id">Радели</a> |
+<a asp-action="Delete" asp-route-id="@c.Id">Изтрий</a>
+</td>
+</tr>
+}
+</tbody></table>

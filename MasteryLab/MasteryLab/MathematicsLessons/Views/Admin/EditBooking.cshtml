@@ -1,0 +1,81 @@
+@model MathematicsLessons.Infrastructure.Data.Entities.Appointment
+@{
+    ViewData["Title"] = "Edit private lesson";
+    var plans = ViewBag.Plans as IEnumerable<MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan>
+        ?? Enumerable.Empty<MathematicsLessons.Infrastructure.Data.Entities.AppointmentPlan>();
+    var teachers = ViewBag.Teachers as IEnumerable<MathematicsLessons.Infrastructure.Data.Entities.User>
+        ?? Enumerable.Empty<MathematicsLessons.Infrastructure.Data.Entities.User>();
+}
+<h1 class="page-title h5">Edit private lesson</h1>
+<p class="small text-muted mb-3">Student: @(Model.User?.Email ?? Model.UserId)</p>
+<form method="post" asp-action="EditBooking" class="card card-body" style="max-width:520px">
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="id" value="@Model.Id" />
+  <div class="mb-3">
+    <label class="form-label">Date &amp; time</label>
+    <input type="datetime-local" name="date" class="form-control"
+           value="@Model.Date.ToString("yyyy-MM-ddTHH:mm")" required />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Teacher</label>
+    <select name="teacherId" class="form-select" required>
+      @foreach (var t in teachers)
+      {
+        if (t.Id == Model.TeacherId)
+        {
+          <option value="@t.Id" selected>@(t.Email ?? t.UserName)</option>
+        }
+        else
+        {
+          <option value="@t.Id">@(t.Email ?? t.UserName)</option>
+        }
+      }
+      @if (!teachers.Any())
+      {
+        <option value="@Model.TeacherId">@Model.TeacherId</option>
+      }
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Plan (duration / price)</label>
+    <select name="appointmentPlanId" class="form-select" required>
+      @foreach (var p in plans)
+      {
+        if (p.Id == Model.AppointmentPlanId)
+        {
+          <option value="@p.Id" selected>@p.Name — @p.DurationMinutes min — @p.Price.ToString("0.00") €</option>
+        }
+        else
+        {
+          <option value="@p.Id">@p.Name — @p.DurationMinutes min — @p.Price.ToString("0.00") €</option>
+        }
+      }
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      @foreach (var s in new[] { "Booked", "Completed", "Cancelled", "NoShow" })
+      {
+        if (Model.Status == s)
+        {
+          <option value="@s" selected>@s</option>
+        }
+        else
+        {
+          <option value="@s">@s</option>
+        }
+      }
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Meeting link</label>
+    <input type="text" name="meetingLink" class="form-control" value="@Model.MeetingLink" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Notes</label>
+    <textarea name="notes" class="form-control" rows="2">@Model.Notes</textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Save changes</button>
+  <a class="btn btn-outline-secondary" asp-action="StudentLessons" asp-route-id="@Model.UserId">Back</a>
+</form>

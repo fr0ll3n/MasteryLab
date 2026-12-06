@@ -1,0 +1,42 @@
+@model List<MathematicsLessons.Infrastructure.Data.Entities.Appointment>
+@{ ViewData["Title"] = "Private lessons"; }
+<h1 class="page-title h5">Private lessons (all students)</h1>
+<p class="page-lead">View, edit, cancel or remove booked private sessions.</p>
+<table class="table table-sm bg-white shadow-sm">
+<thead>
+  <tr>
+    <th>Date</th>
+    <th>Student</th>
+    <th>Plan</th>
+    <th>Teacher</th>
+    <th>Status</th>
+    <th></th>
+  </tr>
+</thead>
+<tbody>
+@foreach (var a in Model)
+{
+  <tr>
+    <td>@a.Date.ToString("g")</td>
+    <td><a asp-action="StudentLessons" asp-route-id="@a.UserId">@(a.User?.Email ?? a.UserId)</a></td>
+    <td>@a.AppointmentPlan?.Name (@a.DurationMinutes min)</td>
+    <td class="small">@a.TeacherId</td>
+    <td>@a.Status</td>
+    <td class="text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" asp-action="EditBooking" asp-route-id="@a.Id">Edit</a>
+      <form asp-action="CancelBooking" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@a.Id" />
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel</button>
+      </form>
+      <form asp-action="DeleteBooking" method="post" class="d-inline" onsubmit="return confirm('Remove this private lesson?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@a.Id" />
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+}
+</tbody>
+</table>
+<a asp-action="Index">← Back</a>

@@ -1,0 +1,47 @@
+@page
+@model MathematicsLessons.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrap">
+    <div class="text-center mb-3">
+        <div class="pz-pill" style="color:var(--br-primary)">Създай акаунт</div>
+        <h1 class="page-title h3">Регистрация</h1>
+        <p class="page-lead mx-auto">Безплатният достъп включва 3 видео урока.</p>
+    </div>
+    <div class="card">
+        <div class="card-body p-4">
+            <form method="post">
+                <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Input.Email">Имейл</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" asp-for="Input.FirstName">Име</label>
+                        <input asp-for="Input.FirstName" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" asp-for="Input.LastName">Фамилия</label>
+                        <input asp-for="Input.LastName" class="form-control" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Input.Password">Парола</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Input.ConfirmPassword">Потвърди парола</label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Регистрация</button>
+            </form>
+            <p class="small text-muted text-center mt-3 mb-0">
+                Вече имаш акаунт?
+                <a asp-page="./Login">Вход</a>
+            </p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@page
+@model MathematicsLessons.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrap">
+    <div class="text-center mb-3">
+        <div class="pz-pill" style="color:var(--br-primary)">Добре дошъл отново</div>
+        <h1 class="page-title h3">Влез в профила си</h1>
+        <p class="page-lead mx-auto">Продължи там, където спря.</p>
+    </div>
+    <div class="card">
+        <div class="card-body p-4">
+            <form method="post">
+                <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Input.Email">Имейл</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Input.Password">Парола</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label" asp-for="Input.RememberMe">Запомни ме</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Вход</button>
+            </form>
+            <p class="small text-muted text-center mt-3 mb-0">
+                Нямаш акаунт?
+                <a asp-page="./Register">Регистрация</a>
+            </p>
+        </div>
+    </div>
+</div>
