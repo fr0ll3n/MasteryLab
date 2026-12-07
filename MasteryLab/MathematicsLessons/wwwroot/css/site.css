@@ -1,5 +1,5 @@
 :root {
-    --bg: #f7f4ef;
+    --bg: #bacede;
     --card: #fffdf9;
     --ink: #222222;
     --soft: #5c5c5c;
@@ -8,7 +8,7 @@
     --green-dark: #16466c;
     --green-wash: #e7f0f7;
     --navy: #243447;
-    --header: rgba(247, 244, 239, 0.97);
+    --header: rgba(186, 206, 222, 0.97);
     --radius: 6px;
     --font: Georgia, "Times New Roman", Times, serif;
     --ui: "Segoe UI", Tahoma, sans-serif;
@@ -1127,8 +1127,8 @@ html[data-theme="dark"] .discord-cal-cell.holiday {
 
 .hp-block {
     padding: 2.25rem 0;
-    border-bottom: 1px solid var(--line);
-    max-width: 40rem;
+    border-bottom: 2px solid var(--line);
+    max-width: 60rem;
 }
 
     .hp-block h2 {
@@ -1161,7 +1161,7 @@ html[data-theme="dark"] .discord-cal-cell.holiday {
     gap: 2rem;
     align-items: center;
     padding: 2.5rem 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--line);
 }
 
 .hp-split-reverse {
@@ -1236,7 +1236,7 @@ html[data-theme="dark"] .discord-cal-cell.holiday {
 
     .plan-compare thead th {
         font-size: 0.85rem;
-        border-bottom: 1px solid var(--line);
+        border-bottom: 2px solid var(--line);
     }
 
     .plan-compare tbody tr:nth-child(even) {
@@ -1315,4 +1315,68 @@ main.container, main {
 
 .hp-hero {
     margin-top: 0 !important;
+}
+
+/* Navbar links — квадратчета + по-големи букви */
+.site-header .navbar-nav {
+    gap: 0.4rem;
+    align-items: center;
+}
+
+    .site-header .navbar-nav .nav-link {
+        font-size: 1.05rem !important;
+        font-weight: 600 !important;
+        line-height: 1.25;
+        padding: 0.45rem 0.9rem !important;
+        margin: 0;
+        border: 1px solid var(--line) !important;
+        border-radius: 6px;
+        background: var(--card) !important;
+        color: var(--ink) !important;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+        .site-header .navbar-nav .nav-link:hover,
+        .site-header .navbar-nav .nav-link:focus {
+            background: var(--green-wash) !important;
+            border-color: var(--green) !important;
+            color: var(--green-dark) !important;
+        }
+
+        .site-header .navbar-nav .nav-link.active {
+            background: var(--green) !important;
+            border-color: var(--green) !important;
+            color: #fff !important;
+        }
+
+/* Dark mode */
+html[data-theme="dark"] .site-header .navbar-nav .nav-link {
+    background: var(--card) !important;
+    border-color: var(--line) !important;
+    color: var(--ink) !important;
+}
+
+    html[data-theme="dark"] .site-header .navbar-nav .nav-link:hover,
+    html[data-theme="dark"] .site-header .navbar-nav .nav-link:focus {
+        background: var(--green-wash) !important;
+        border-color: var(--green) !important;
+        color: var(--green-dark) !important;
+    }
+
+    html[data-theme="dark"] .site-header .navbar-nav .nav-link.active {
+        background: var(--green) !important;
+        border-color: var(--green) !important;
+        color: #1a1a1a !important;
+    }
+
+@media (max-width: 991.98px) {
+    .site-header .navbar-nav {
+        gap: 0.35rem;
+        padding: 0.4rem 0;
+    }
+
+        .site-header .navbar-nav .nav-link {
+            font-size: 1rem !important;
+            padding: 0.5rem 0.8rem !important;
+        }
 }

@@ -1,0 +1,241 @@
+@{
+    ViewData["Title"] = "Начало";
+    var loggedIn = ViewBag.IsLoggedIn as bool? ?? (User.Identity?.IsAuthenticated == true);
+    var isSub = ViewBag.IsSubscribed as bool? ?? false;
+    var isAdmin = ViewBag.IsAdmin as bool? ?? User.IsInRole("Admin");
+    var isTeacher = ViewBag.IsTeacher as bool? ?? User.IsInRole("Teacher");
+    var displayName = ViewBag.DisplayName as string ?? User.Identity?.Name ?? "Ученик";
+    var continueId = ViewBag.ContinueLessonId as int?;
+    var continueTitle = ViewBag.ContinueLessonTitle as string;
+    var continueLevel = ViewBag.ContinueLevelName as string;
+    var continueTopic = ViewBag.ContinueTopicName as string;
+    var completed = ViewBag.CompletedLessons as int? ?? 0;
+    var points = ViewBag.UserPoints as int? ?? 0;
+    var streak = ViewBag.UserStreak as int? ?? 0;
+    var goalDone = ViewBag.DailyGoalDone as int? ?? 0;
+    var goalTarget = ViewBag.DailyGoalTarget as int? ?? 3;
+    var levels = ViewBag.Levels as IEnumerable<MathematicsLessons.Models.CourseStatVm>;
+    var totalLessons = ViewBag.TotalLessons as int? ?? 0;
+}
+
+@* HERO (Calendly-style: big headline, short support, clear CTA) *@
+<section class="hp-hero">
+    <div class="hp-hero-inner">
+        @if (!loggedIn)
+        {
+            <p class="hp-kicker">Математика от 1. клас до колеж</p>
+            <h1>Математиката не се учи с гледане. Учи се с правене.</h1>
+            <p class="hp-sub">
+                MasteryLab е място, където урокът е кратък, практиката идва веднага след него,
+                а когато се объркаш — има примерно решение и път напред. Без хаотични клипове.
+                Без усещането, че „просто не си за числа“.
+            </p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Вход</a>
+            </div>
+        }
+        else if (isAdmin)
+        {
+            <p class="hp-kicker">Администратор</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">Управление на потребители, цени, резервации и съдържанието на курсовете.</p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">Админ панел</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Курсове</a>
+            </div>
+        }
+        else if (isTeacher)
+        {
+            <p class="hp-kicker">Учител</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">Качвай видеа, редактирай уроци и следи напредъка на учениците.</p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Teacher" asp-action="Dashboard">Табло</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="CourseAdmin" asp-action="Index">Съдържание</a>
+            </div>
+        }
+        else if (isSub)
+        {
+            <p class="hp-kicker">Абонамент активен</p>
+            <h1>Продължи оттам, където спря, @displayName</h1>
+            @if (continueId != null && !string.IsNullOrEmpty(continueTitle))
+            {
+                <p class="hp-sub">@continueLevel@(!string.IsNullOrEmpty(continueTopic) ? " · " + continueTopic : "") — <strong>@continueTitle</strong></p>
+                <div class="hp-cta">
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Lesson" asp-route-id="@continueId">Към урока</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                </div>
+            }
+            else
+            {
+                <p class="hp-sub">Целият каталог е отворен. Избери тема или запази час с учител.</p>
+                <div class="hp-cta">
+                    <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Курсове</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Booking" asp-action="Index">Частен урок</a>
+                </div>
+            }
+            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни · Днес: @goalDone / @goalTarget</p>
+        }
+        else
+        {
+            <p class="hp-kicker">Безплатен акаунт</p>
+            <h1>Здравей, @displayName</h1>
+            <p class="hp-sub">
+                Имаш три видео урока, за да пробваш платформата. След тях каталогът се заключва,
+                докато не избереш месечен или годишен план.
+            </p>
+            <div class="hp-cta">
+                <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Планове</a>
+            </div>
+            <p class="hp-fine">Завършени: @completed · Точки: @points · Серия: @streak дни</p>
+        }
+    </div>
+</section>
+
+@* LONG TEXT BLOCKS (no card spam) *@
+<section class="hp-block">
+    <h2>Математиката е верига, не купчина факти</h2>
+    <p>
+        Училищната математика изглежда като списък от теми: дроби, уравнения, функции, интеграли. Всъщност тя е верига. Всяко ново нещо стъпва 
+        върху предишното. Ако едно звено липсва, следващите изглеждат „нелогични“, дори когато учителят обяснява спокойно и с примери.
+    </p>
+    <p>
+        Затова толкова хора казват „не разбирам нищо“, след като месеци наред са разбирали „почти“. Не е сринат целият предмет. Сринат е мостът между две теми. 
+        Доброто учене не започва с повтаряне на една и съща дефиниция по-силно. Започва с търсене на счупеното място и поправянето му — без драма и без етикети от 
+        сорта „просто не ми влиза“.
+    </p>
+</section>
+
+<section class="hp-split">
+    <div class="hp-split-text">
+        <h2>Разбрах, докато гледах — не значи умея</h2>
+        <p>
+            Гледането на урок създава илюзия за яснота. Стъпките следват една след друга, примерът излиза чист, кимаш с глава. 
+            После оставаш сам с условие и лист — и яснотата изчезва. Ръката не знае откъде да започне, макар че преди минути всичко „е било логично“.
+        </p>
+        <p>
+            Това е нормално. Знанието става умение едва когато ти пишеш решението, бъркаш и виждаш къде точно мисълта е свила грешно. 
+            Без задачи урокът остава история, която си чул. С задачи става нещо, което можеш да повториш и при друг пример.
+        </p>
+    </div>
+    <div class="hp-split-media">
+        <img src="/images/home/difficult.jpg" alt="Ученик с тетрадка" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Пропуските не крещят — трупат се тихо</h2>
+    <p>
+        Рядко един час „убива“ математиката. По-често се случва друго: дробните операции остават несигурни, по-късно уравненията стават мъчение, 
+        още по-късно функциите изглеждат като чужд език. Всеки етап обвинява следващия, а коренът е по-назад.
+    </p>
+    <p>
+        Срамът да попиташ расте с класовете. Темпото в училище не винаги чака. Така се ражда усещането „просто не съм за числа“, което всъщност 
+        често означава „отдавна имам дупка и никой не я е затворил с мен“. Колкото по-дълго се отлага поправката, толкова по-голяма изглежда 
+        стената — не защото стената е по-висока, а защото около нея е натрупана тревога.
+    </p>
+</section>
+
+<section class="hp-split hp-split-reverse">
+    <div class="hp-split-text">
+        <h2>Постоянството бие пристъпите на ентусиазъм</h2>
+        <p>
+            Лесно е да обещаеш „от днес всеки ден“. Трудно е да го изпълниш, когато седмицата се напълни с други задължения, контролни и умора.
+            Големите планове се чупят. После идва вина и нов рестарт от понеделник — цикъл, който изморява повече от самия материал.
+        </p>
+        <p>
+            По-работещо е по-скромно: кратък урок, няколко задачи, ясна следваща стъпка. Малък напредък, който се повтаря, изгражда навик. 
+            Навикът държи по-дълго от вдъхновението. Когато виждаш какво си свършил — завършена тема, верни задачи, серия дни — по-лесно се връщаш утре, 
+            защото усилието не е изчезнало в нищото.
+        </p>
+    </div>
+    <div class="hp-split-media">
+        <img src="/images/home/study.jpg" alt="Математически формули" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Талантът отваря вратата, практиката я държи отворена</h2>
+    <p>
+        Има хора, на които числата лягат по-бързо. Това помага в началото и понякога създава илюзията, че успехът е въпрос на дарба.
+        На първата сериозна стена обаче печели не блясъкът на първия опит, а навиката да се връщаш към грешката, да я разглобяваш и да опитваш пак.
+    </p>
+    <p>
+        Талант без работа спира. Работа без особен талант минава напред — по-бавно, но сигурно. Математиката възнаграждава търпението повече, 
+        отколкото ефектното „хванах го от първия път“. Защото истинският материал не е първият пример от урока, а вторият и третият вариант, 
+        където условието е леко усукано.
+    </p>
+</section>
+
+<section class="hp-split">
+    <div class="hp-split-text">
+        <h2>Хаосът от клипове не е учебна програма</h2>
+        <p>
+            В интернет има обяснения за почти всичко. Липсва не съдържание, а ред. Скачането от видео на видео без карта води до накъсано знание: 
+            помниш примери, но не знаеш къде се вместват, какво е задължително преди тях и какво може да изчака.
+        </p>
+        <p>
+            Подреден път — ниво, раздел, урок — намалява тревогата „откъде да започна“. Виждаш какво е преди, какво е след, какво държи следващите теми. 
+            Това не прави материала лесен. Прави го проследим. А проследимото се учи по-дълго, защото не се отказваш още на входа от усещането, 
+            че си изгубен в океан от клипове.
+        </p>
+    </div>
+    <div class="hp-split-media">
+        <img src="/images/home/study2.jpg" alt="Учебник и учене" />
+    </div>
+</section>
+
+<section class="hp-block">
+    <h2>Кога има смисъл от човек срещу екрана</h2>
+    <p>
+        Видеото и текстът стигат за много неща — особено когато вече имаш навика да спираш, да опитваш сам и да се връщаш към обяснението. Има обаче моменти, 
+        в които се въртиш в един и същи грешен ход и не виждаш къде е счупено. Тогава кратка работа с учител по конкретна задача пести дни.
+    </p>
+    <p>
+        Помощта е най-полезна, след като вече си опитал сам. Иначе се превръща в патерица: някой друг те води до отговора, а ти пак не можеш да повториш пътя. 
+        След честен опит обаче чуждият поглед към твоето решение е ускорител. Поправя се не „цялата математика“, а точното място, което блокира — и веригата 
+        отново тръгва.
+    </p>
+    <p>
+        Публичните срещи помагат за друг тип въпроси: там, където много хора се спъват в едно и също и е полезно да чуеш обяснението формулирано по още един 
+        начин.
+    </p>
+</section>
+
+<section class="hp-block hp-closing">
+    <h2>Как започва разумният вход тук</h2>
+    <p>
+        Не с обещание за цял учебник и перфектен график за три месеца. С една тема и един урок. Гледаш, решаваш, проверяваш 
+        дали темпото и обясненията ти пасват. Ако нещо се забие, знаеш дали искаш да продължиш в същия стил.
+    </p>
+    <p>
+        След регистрация имаш достъп до три урока по избор — без карта и без натиск за абонамент. Достатъчно е да усетиш ритъма: кратко обяснение, практика след него, 
+        ясна следваща стъпка. Ако продължиш, пълният достъп отваря каталога, задачите без изкуствен лимит и възможността за частен урок, когато се забиеш на конкретно място.
+    </p>
+    <div class="hp-cta mt-3">
+        @if (!loggedIn)
+        {
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Създай акаунт</a>
+            @if (loggedIn)
+            {
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Placement" asp-action="Index">Направи тест за ниво</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Placement">Направи тест за ниво</a>
+            }
+        }
+        else if (isSub)
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Към курсовете</a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Classroom" asp-action="Index">Продължи с трите урока</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Subscription" asp-action="Plans">Виж плановете</a>
+        }
+    </div>
+</section>

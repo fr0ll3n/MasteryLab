@@ -1,5 +1,0 @@
-- Add all the admin features for the admin panel
-- Edit two pages translation to be in Bulgarian
-- just make the exercises to be correctly for the the type of lesson that they should be
-
-The project is completed at 98%

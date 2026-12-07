@@ -3,10 +3,11 @@
     ViewData["Title"] = "Discord";
     var week = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
 }
-<h1 class="page-title">публични сесии в Discord</h1>
+<h1 class="page-title">Публични сесии в Discord.</h1>
 <p class="page-lead">
-    На живо въпроси и отговори в <strong>Петъците и Съботите 2 18:00</strong> (2 часа). Почивен ден (празник).
-    Влезнете в сървара, след което се присъединете в гласовия канал, когато сесията започне.
+    Всеки <strong>петък и събота</strong> всички от курса могат да се присъединият в discord за да се отговарят на различни
+    въпроси за курсовете, видовете задачи и начини как да се справяте с тях и как да учите структурирано и подредено да да си
+    описвате решенията на съответните задачи.
 </p>
 
 <div class="row g-3 mb-4">
@@ -15,19 +16,19 @@
             <div class="card-body">
                 @if (Model.IsLive)
                 {
-                    <div class="badge-soft green mb-2">Live now</div>
+                    <div class="badge-soft green mb-2">Протича в момента</div>
                     <h2 class="h5 mb-1">Сесията протича</h2>
                     <p class="text-muted small mb-2">
                         @Model.NextSessionStart.ToString("dddd, dd MMM · HH:mm") – @Model.NextSessionEnd.ToString("HH:mm")
                     </p>
-                    <p class="mb-1">Time left: <strong id="liveCountdown" data-seconds="@Model.SecondsLeftInSession">--:--:--</strong></p>
+                    <p class="mb-1">Оставащо: <strong id="liveCountdown" data-seconds="@Model.SecondsLeftInSession">--:--:--</strong></p>
                     <p class="small text-muted mb-3">Влез в гласовия канал от отдолу. Сесията приклучва след 2 часа.</p>
                 }
                 else
                 {
                     <div class="badge-soft mb-2">Следваща сесия</div>
                     <h2 class="h5 mb-1">@Model.NextSessionStart.ToString("dddd, dd MMMM yyyy")</h2>
-                    <p class="text-muted small mb-2">Starts at @Model.NextSessionStart.ToString("HH:mm") · ends @Model.NextSessionEnd.ToString("HH:mm") (2 часа)</p>
+                    <p class="text-muted small mb-2">Започва в @Model.NextSessionStart.ToString("HH:mm") · Свършва в @Model.NextSessionEnd.ToString("HH:mm")</p>
                     <p class="mb-0">Започва след: <strong id="nextCountdown" data-seconds="@Model.SecondsToNext">--:--:--</strong></p>
                 }
             </div>
@@ -39,8 +40,7 @@
                 <h2 class="h6">Къде да влезнеме?</h2>
                 <ol class="small text-muted mb-3 ps-3">
                     <li class="mb-1">Отворете Discord сървъра (покана отдолу).</li>
-                    <li class="mb-1">Read <strong>@Model.TextChannel</strong> for the topic of the day.</li>
-                    <li class="mb-1">When live, join voice: <strong>@Model.VoiceChannel</strong>.</li>
+                    <li class="mb-1">Когато сапочне сесията, влез в разговор: <strong>@Model.VoiceChannel</strong>.</li>
                 </ol>
                 <a class="btn btn-primary w-100 mb-2" href="@Model.DiscordInviteUrl" target="_blank" rel="noopener">влезте Discord сървъра</a>
                 <p class="small text-muted mb-0">VC: <strong>@Model.VoiceChannel</strong></p>
@@ -51,10 +51,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-2">
     <a class="btn btn-sm btn-outline-secondary"
-       asp-action="Index" asp-route-year="@Model.PrevYear" asp-route-month="@Model.PrevMonth">← Prev</a>
+       asp-action="Index" asp-route-year="@Model.PrevYear" asp-route-month="@Model.PrevMonth">← Предишно</a>
     <strong>@Model.MonthTitle</strong>
     <a class="btn btn-sm btn-outline-secondary"
-       asp-action="Index" asp-route-year="@Model.NextYear" asp-route-month="@Model.NextMonth">Next →</a>
+       asp-action="Index" asp-route-year="@Model.NextYear" asp-route-month="@Model.NextMonth">Следващо →</a>
 </div>
 
 <div class="discord-cal mb-3">
@@ -75,14 +75,14 @@
             {
                 var cls = "discord-cal-cell";
                 if (c.IsToday) cls += " днес";
-                if (c.IsHoliday) cls += " празник";
-                else if (c.IsSessionDay) cls += " сесия";
+                if (c.IsHoliday) cls += " празничен ден";
+                else if (c.IsSessionDay) cls += " Публична сесия";
                 if (c.IsLive) cls += " На живо";
                 <div class="@cls">
                     <div class="num">@c.Date.Day</div>
                     @if (c.IsHoliday)
                     {
-                        <div class="tag">Holiday · off</div>
+                        <div class="tag">Празничен ден</div>
                         <div class="sub">@c.HolidayLabel</div>
                     }
                     else if (c.IsSessionDay)
@@ -98,13 +98,13 @@
 
 <div class="row g-3 mb-3">
     <div class="col-md-4"><div class="card h-100"><div class="card-body small">
-        <span class="discord-dot session"></span> <strong>Fri / Sat</strong> — ден за публична сесия (if not a holiday)
+        <span class="discord-dot session"></span> <strong>Петък / Събота</strong> — ден за публична сесия
     </div></div></div>
     <div class="col-md-4"><div class="card h-100"><div class="card-body small">
-        <span class="discord-dot holiday"></span> <strong>Holiday</strong> — няма сесия (“holiday time / off”)
+        <span class="discord-dot holiday"></span> <strong>Празник</strong> — няма сесия (празничен ден)
     </div></div></div>
     <div class="col-md-4"><div class="card h-100"><div class="card-body small">
-        <span class="discord-dot live"></span> <strong>Live</strong> — прозорецът на сесията е отворен (2 часа)
+        <span class="discord-dot live"></span> <strong>Протича</strong> — прозорецът на сесията е отворен
     </div></div></div>
 </div>
 
@@ -117,10 +117,10 @@
             <div class="col-md-6">
                 <div class="card h-100"><div class="card-body">
                     <h3 class="h6">@s.Title</h3>
-                    <p class="small text-muted mb-1">@s.SelectedDateTime.ToString("g") · @s.DurationMinutes min</p>
+                    <p class="small text-muted mb-1">@s.SelectedDateTime.ToString("g") · @s.DurationMinutes минути</p>
                     @if (!string.IsNullOrEmpty(s.TopicFocus))
-                    { <p class="small mb-2">Focus: @s.TopicFocus</p> }
-                    <p class="small mb-2">Channel: @(s.DiscordChannel ?? Model.TextChannel)</p>
+                    { <p class="small mb-2">Фокус: @s.TopicFocus</p> }
+                    <p class="small mb-2">Канал: @(s.DiscordChannel ?? Model.TextChannel)</p>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         if (Model.JoinedIds.Contains(s.Id))

@@ -464,33 +464,64 @@ public static class CatalogSeed
             Add("Производна на 5x? (напиши 5)", "5", "5·1.", 18);
         }
 
-        // Topic-agnostic extras to fill count
-        if (pool.Count < count + 5)
+        // Fill only with topic-related variants (same keywords), not random unrelated arithmetic.
+        // Prefer items already in pool (topic-matched first: they were Add()'d after the generic loop
+        // for matching keywords — reorder so keyword-matched sit first).
+
+        // Split: last "topic-ish" adds tend to be after the shared loop; use keyword filter on question text.
+        bool TopicRelated(string q)
         {
-            for (int k = 0; k < 25; k++)
-            {
-                int a = 10 + (salt + k * 5) % 40;
-                int b = 2 + (salt + k * 2) % 15;
-                Add($"Пресметни: {a} − {b}", $"{a - b}", "Изваждане.", 10);
-                Add($"Пресметни: {a} + {b}", $"{a + b}", "Събиране.", 10);
-            }
+            var x = (q ?? "").ToLowerInvariant();
+            if (t.Contains("дроб") || t.Contains("половин"))
+                return x.Contains("дроб") || x.Contains("/") || x.Contains("половин");
+            if (t.Contains("фигур") || t.Contains("триъгъл") || t.Contains("квадрат") || t.Contains("геометр")
+                || t.Contains("кръг") || t.Contains("ъгл") || t.Contains("отсечк") || t.Contains("лице") || t.Contains("периметр"))
+                return x.Contains("триъгъл") || x.Contains("квадрат") || x.Contains("ъгл") || x.Contains("страни")
+                    || x.Contains("периметр") || x.Contains("лице") || x.Contains("правоъгъл") || x.Contains("кръг");
+            if (t.Contains("процент"))
+                return x.Contains("%") || x.Contains("процент");
+            if (t.Contains("уравнен") || t.Contains("неравен"))
+                return x.Contains("x") || x.Contains("уравнен") || x.Contains("=");
+            if (t.Contains("функц"))
+                return x.Contains("f(") || x.Contains("функц") || x.Contains("наклон");
+            if (t.Contains("степен") || t.Contains("корен"))
+                return x.Contains("√") || x.Contains("^") || x.Contains("степен") || x.Contains("корен");
+            if (t.Contains("умножен") || t.Contains("делени") || t.Contains("таблица"))
+                return x.Contains("×") || x.Contains("÷") || x.Contains("умножен") || x.Contains("делени");
+            if (t.Contains("събиран") || t.Contains("изважд"))
+                return x.Contains("+") || x.Contains("−") || x.Contains("-");
+            if (t.Contains("производн") || t.Contains("интеграл") || t.Contains("lim") || t.Contains("матриц") || levelId >= 4)
+                return x.Contains("производн") || x.Contains("∫") || x.Contains("det") || x.Contains("lim") || x.Contains("x");
+            // numbers / counting / measures — arithmetic is on-topic
+            return true;
         }
 
-        // Shuffle deterministically and take `count`
-        var ordered = pool
-            .Select((item, idx) => (item, key: (salt + idx * 17) % 9973))
-            .OrderBy(x => x.key)
-            .Select(x => x.item)
-            .Distinct()
-            .Take(count)
-            .ToList();
+        var topical = pool.Where(p => TopicRelated(p.q)).Distinct().ToList();
+        var rest = pool.Where(p => !TopicRelated(p.q)).Distinct().ToList();
 
-        // If Distinct shrinks too much, pad from pool
-        int guard = 0;
-        while (ordered.Count < count && guard < pool.Count)
+        // Deterministic order inside each group
+        List<(string q, string sol, string hint, int pts)> Order(List<(string q, string sol, string hint, int pts)> src) =>
+            src.Select((item, idx) => (item, key: (salt + idx * 17) % 9973))
+               .OrderBy(x => x.key)
+               .Select(x => x.item)
+               .ToList();
+
+        var ordered = Order(topical);
+        foreach (var item in Order(rest))
         {
-            var item = pool[guard++];
+            if (ordered.Count >= count) break;
             if (!ordered.Contains(item)) ordered.Add(item);
+        }
+
+        // Last resort pad: small arithmetic still tied to lesson title salt (same range as lesson numbers)
+        int guard = 0;
+        while (ordered.Count < count && guard < 40)
+        {
+            int a = 2 + (salt + guard * 5) % 12;
+            int b = 1 + (salt + guard * 3) % 9;
+            var pad = ($"Колко е {a} + {b}? (тема: {title})", $"{a + b}", $"Свързано с урока „{title}“.", 8);
+            if (!ordered.Contains(pad)) ordered.Add(pad);
+            guard++;
         }
 
         foreach (var item in ordered.Take(count))
@@ -498,3 +529,4 @@ public static class CatalogSeed
     }
 
 }
+

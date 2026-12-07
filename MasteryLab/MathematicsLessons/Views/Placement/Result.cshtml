@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Резултат · тест за ниво";
+    var score = ViewBag.Score as int? ?? 0;
+    var max = ViewBag.MaxScore as int? ?? 150;
+    var pct = ViewBag.OverallPercent as double? ?? 0;
+    var grade = ViewBag.Grade as int? ?? 2;
+    var gradeWord = ViewBag.GradeWord as string ?? "Слаб";
+    var band = ViewBag.BandLabel as string ?? "";
+    var levelName = ViewBag.LevelName as string ?? "";
+    var levelId = ViewBag.LevelId as int? ?? 1;
+    var gradeRange = ViewBag.GradeRange as string ?? "";
+    var solid = ViewBag.SolidBand as string ?? "";
+    var weak = ViewBag.WeakBands as List<string> ?? new List<string>();
+    var details = ViewBag.BandDetails as List<string> ?? new List<string>();
+}
+<h1 class="page-title">Резултат от теста за ниво</h1>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <p class="mb-1 text-muted small">Общ резултат</p>
+    <p class="fs-4 mb-1">Точки: <strong>@score / @max</strong> <span class="text-muted">(@pct%)</span></p>
+    <p class="fs-3 mb-0">Оценка: <strong>@grade</strong> — @gradeWord</p>
+    <p class="small text-muted mb-0 mt-1">Скалата е като в училище: 2 (слаб) … 6 (отличен).</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h2 class="h6">Къде е твоето ниво</h2>
+    <p class="mb-1">Най-висока стабилна лента (≥60% верни): <strong>@band</strong></p>
+    <p class="mb-1">Стабилно преминато: <strong>@solid</strong></p>
+    <p class="mb-0">Препоръчан курс: <strong>@levelName</strong>
+      <span class="text-muted">(@gradeRange)</span></p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h2 class="h6">Слаби места</h2>
+    @if (weak.Count == 0)
+    {
+      <p class="mb-0 text-muted">Няма ясно слаба лента — всички разгледани части са около или над 60%.</p>
+    }
+    else
+    {
+      <p class="small text-muted">Тук си под 60% верни. Започни преговор от тези теми:</p>
+      <ul class="mb-0">
+        @foreach (var w in weak)
+        {
+          <li>@w</li>
+        }
+      </ul>
+    }
+  </div>
+</div>
+
+@if (details.Count > 0)
+{
+  <details class="mb-3">
+    <summary class="small text-muted">По ленти (клас / ниво)</summary>
+    <ul class="small mt-2">
+      @foreach (var d in details)
+      {
+        <li>@d</li>
+      }
+    </ul>
+  </details>
+}
+
+<div class="hp-cta mt-3">
+    <a class="btn btn-primary" asp-controller="Classroom" asp-action="Level" asp-route-id="@levelId">Към препоръчаното ниво</a>
+    <a class="btn btn-outline-secondary" asp-controller="Classroom" asp-action="Index">Всички курсове</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Нов опит</a>
+</div>
